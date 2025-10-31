@@ -25,10 +25,27 @@ Npm is used to install the necessary aws/cdk cli tools. It can be downloaded und
 
 The Application is designed to be started with only one command. To achieve this we use a [Makefile](https://www.c-howto.de/tutorial/makefiles/).
 
-You can run the application using `make run`
+You can run the application using `make run`.
 
 ## Useful commands
 
-* `make run`                starts the program
-* `make list-functions`     lists all deployed lambda functions
+* `make run`                                starts the program
+* `make list-functions`                     lists all deployed lambda functions
+* `make list-user-pools`                    lists all deployed lambda functions
+* `make list-users-in-pool pool_id=*id*`    list all users in a given pool
+
+## Extended commands
+
+### Create new user:
+
+docker exec -it localstack-main awslocal cognito-idp admin-create-user \
+  --user-pool-id <your-user-pool-id> \
+  --username test@example.com
+
+### Authenticate:
+
+docker exec -it localstack-main awslocal cognito-idp initiate-auth \
+  --auth-flow USER_PASSWORD_AUTH \
+  --client-id <your-client-id> \
+  --auth-parameters USERNAME=test@example.com,PASSWORD=YourPassword123!
 

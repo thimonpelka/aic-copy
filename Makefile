@@ -21,3 +21,10 @@ deploy:
 
 list-functions:
 	docker exec -it localstack-main awslocal lambda list-functions
+
+list-user-pools:
+	docker exec -it localstack-main awslocal cognito-idp list-user-pools --max-results 10
+
+list-users-in-pool:
+	docker exec -it localstack-main awslocal cognito-idp list-users --user-pool-id $(pool_id)
+
