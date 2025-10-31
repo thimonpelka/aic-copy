@@ -27,6 +27,3 @@ list-user-pools:
 
 list-users-in-pool:
 	docker exec -it localstack-main awslocal cognito-idp list-users --user-pool-id $(pool_id)
-
-open-ui:
-	http://webuibucket.s3-website.localhost.localstack.cloud:4566
