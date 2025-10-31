@@ -7,7 +7,11 @@ from aws_cdk import (
     aws_sns as sns,
     aws_sns_subscriptions as subs,
     aws_lambda,
-    aws_cognito
+    aws_cognito,
+    aws_s3,
+    aws_s3_deployment,
+    aws_apigateway,
+    CfnOutput
 )
 
 
@@ -28,15 +32,6 @@ class ELearningStack(Stack):
         """
         super().__init__(scope, construct_id, **kwargs)
 
-        aws_lambda.Function(
-            self,
-            "ListExercisesLambda",
-            runtime=aws_lambda.Runtime.PYTHON_3_11,
-            handler="handler.lambda_handler",
-            code=aws_lambda.Code.from_asset("lambdas/list_exercises"),
-            timeout=Duration.seconds(30)
-        )
-
         # region TEMPORARY
         queue = sqs.Queue(
             self, "SampleAppQueue",
@@ -50,6 +45,8 @@ class ELearningStack(Stack):
         topic.add_subscription(subs.SqsSubscription(queue))
         # endregion TEMPORARY
 
+        self.setupLambdas()
+        self.setupWebUI()
         self.setupCognito()
 
     def setupCognito(self):
@@ -86,3 +83,57 @@ class ELearningStack(Stack):
                 user_srp=True,
             )
         )
+
+    def setupWebUI(self):
+
+        # Create an S3 bucket to host the web UI
+        web_ui_bucket = aws_s3.Bucket(
+            self,
+            "WebUIBucket",
+            website_index_document="index.html",
+            public_read_access=True,
+            block_public_access=aws_s3.BlockPublicAccess(  # explicitly allow public access
+                block_public_acls=False,
+                block_public_policy=False,
+                ignore_public_acls=False,
+                restrict_public_buckets=False
+            )
+        )
+
+        # Deploy local 'webui' folder to S3
+        aws_s3_deployment.BucketDeployment(
+            self,
+            "DeployWebUI",
+            sources=[aws_s3_deployment.Source.asset("./web_ui/")],
+            retain_on_delete=False,
+            destination_bucket=web_ui_bucket
+        )
+
+        CfnOutput(
+            self,
+            "WebUIBucketURL",
+            value=web_ui_bucket.bucket_website_url,
+            description="URL for the web UI"
+        )
+
+    def setupLambdas(self):
+        list_exercises_lambda = aws_lambda.Function(
+            self,
+            "ListExercisesLambda",
+            runtime=aws_lambda.Runtime.PYTHON_3_11,
+            handler="handler.lambda_handler",
+            code=aws_lambda.Code.from_asset("lambdas/list_exercises"),
+            timeout=Duration.seconds(30)
+        )
+
+        api = aws_apigateway.LambdaRestApi(
+            self,
+            "ELearningApi",
+            handler=list_exercises_lambda,
+            proxy=False,
+            rest_api_name="ELearning API",
+            description="API for the e-leraning platform"
+        )
+
+        exercises = api.root.add_resource("exercises")
+        exercises.add_method("GET")
