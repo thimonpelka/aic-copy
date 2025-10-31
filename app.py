@@ -2,10 +2,10 @@
 
 import aws_cdk as cdk
 
-from sample_app.sample_app_stack import SampleAppStack
+from stack.e_learning_stack import ELearningStack
 
 
 app = cdk.App()
-SampleAppStack(app, "SampleAppStack")
+ELearningStack(app, "ELearningStack")
 
 app.synth()
