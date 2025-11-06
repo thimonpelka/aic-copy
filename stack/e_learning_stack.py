@@ -11,6 +11,7 @@ from aws_cdk import (
     aws_s3,
     aws_s3_deployment,
     aws_apigateway,
+    aws_dynamodb,
     CfnOutput
 )
 
@@ -45,9 +46,51 @@ class ELearningStack(Stack):
         topic.add_subscription(subs.SqsSubscription(queue))
         # endregion TEMPORARY
 
+        self.setupDynamoDB()
         self.setupLambdas()
         self.setupWebUI()
         self.setupCognito()
+
+    def setupDynamoDB(self):
+        users_table = aws_dynamodb.Table(
+            self, "Users",
+            table_name="Users",
+            partition_key=aws_dynamodb.Attribute(
+                name="id",
+                type=aws_dynamodb.AttributeType.STRING
+            ),
+            billing_mode=aws_dynamodb.BillingMode.PAY_PER_REQUEST
+        )
+
+        # Optional GSI for email lookup (Cognito-compatible)
+        users_table.add_global_secondary_index(
+            index_name="EmailIndex",
+            partition_key=aws_dynamodb.Attribute(
+                name="email",
+                type=aws_dynamodb.AttributeType.STRING
+            ),
+            projection_type=aws_dynamodb.ProjectionType.ALL
+        )
+
+        # 🏋️‍♂️ Exercises Table
+        exercises_table = aws_dynamodb.Table(
+            self, "Exercises",
+            table_name="Exercises",
+            partition_key=aws_dynamodb.Attribute(
+                name="userId",
+                type=aws_dynamodb.AttributeType.STRING
+            ),
+            sort_key=aws_dynamodb.Attribute(
+                name="exerciseId",
+                type=aws_dynamodb.AttributeType.STRING
+            ),
+            billing_mode=aws_dynamodb.BillingMode.PAY_PER_REQUEST
+        )
+
+        # ✅ Outputs for visibility
+        from aws_cdk import CfnOutput
+        CfnOutput(self, "UsersTableName", value=users_table.table_name)
+        CfnOutput(self, "ExercisesTableName", value=exercises_table.table_name)
 
     def setupCognito(self):
         """

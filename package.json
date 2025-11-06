@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "aws-cdk": "^2.1031.1",
     "aws-cdk-local": "^3.0.1"
   }
 }

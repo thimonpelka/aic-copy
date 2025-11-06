@@ -1,7 +1,7 @@
 run: setup compose bootstrap synth deploy
 
 setup:
-	npm i -D aws-cdk-local
+	npm i -D aws-cdk aws-cdk-local
 	pip install -r requirements.txt
 
 stop:
@@ -11,13 +11,13 @@ compose:
 	docker compose up -d
 
 bootstrap:
-	cdklocal bootstrap
+	npx cdklocal bootstrap
 
 synth:
-	cdklocal synth
+	npx cdklocal synth
 
 deploy:
-	cdklocal deploy
+	npx cdklocal deploy
 
 list-functions:
 	docker exec -it localstack-main awslocal lambda list-functions
