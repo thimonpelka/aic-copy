@@ -8,6 +8,7 @@ stop:
 	docker compose down
 
 compose:
+	docker compose down
 	docker compose up -d
 
 bootstrap:
@@ -17,7 +18,7 @@ synth:
 	npx cdklocal synth
 
 deploy:
-	npx cdklocal deploy
+	npx cdklocal deploy --require-approval never
 
 list-functions:
 	docker exec -it localstack-main awslocal lambda list-functions
