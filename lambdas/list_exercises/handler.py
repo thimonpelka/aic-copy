@@ -4,7 +4,7 @@ import boto3
 
 dynamodb = boto3.resource(
     'dynamodb', endpoint_url=os.environ.get('AWS_ENDPOINT'))
-exercises_table = dynamodb.Table(os.environ['EXERCISES_TABLE'])
+exercises_table = dynamodb.Table("Exercises")
 
 
 def initialize_clients():

@@ -22,7 +22,7 @@ class ELearningStack(Stack):
     user_pool = None
     user_pool_client = None
 
-    def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, is_local: bool = False, **kwargs) -> None:
         """
         Init function which sets up all necessary infrastructure for our stack
 
