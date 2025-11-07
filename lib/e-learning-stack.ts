@@ -12,6 +12,7 @@ import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 
 interface ELearningStackProps extends cdk.StackProps {
     isLocal?: boolean;
+    bucketName?: string;
 }
 
 export class ELearningStack extends cdk.Stack {
@@ -19,9 +20,15 @@ export class ELearningStack extends cdk.Stack {
     private userPoolClient: cognito.UserPoolClient;
     private usersTable: dynamodb.Table;
     private exercisesTable: dynamodb.Table;
+    private isLocal: boolean;
+    private bucketName: string;
 
     constructor(scope: Construct, id: string, props?: ELearningStackProps) {
         super(scope, id, props);
+
+        this.isLocal = props?.isLocal || false;
+        // Generate a simple, valid bucket name
+        this.bucketName = props?.bucketName || "elearning-webui-bucket";
 
         // region TEMPORARY
         const queue = new sqs.Queue(this, "SampleAppQueue", {
@@ -86,6 +93,7 @@ export class ELearningStack extends cdk.Stack {
     private setupWebUI(): void {
         // Create an S3 bucket to host the web UI
         const webUiBucket = new s3.Bucket(this, "WebUIBucket", {
+            bucketName: this.bucketName,
             websiteIndexDocument: "index.html",
             publicReadAccess: true,
             blockPublicAccess: new s3.BlockPublicAccess({
@@ -94,6 +102,8 @@ export class ELearningStack extends cdk.Stack {
                 ignorePublicAcls: false,
                 restrictPublicBuckets: false,
             }),
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+            autoDeleteObjects: true,
         });
 
         // Deploy local 'webui' folder to S3
