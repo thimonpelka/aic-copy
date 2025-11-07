@@ -13,7 +13,7 @@
     "deploy:local": "cdklocal deploy --context local=true",
     "synth": "cdk synth",
     "synth:local": "cdklocal synth --context local=true",
-    "bootstrap:local": "bash scripts/bootstrap-localstack.sh"
+    "bootstrap:local": "cdklocal bootstrap aws://000000000000/eu-west-1"
   },
   "devDependencies": {
     "@types/jest": "^29.5.5",
