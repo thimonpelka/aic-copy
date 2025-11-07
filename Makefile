@@ -1,30 +1,38 @@
-run: setup compose bootstrap synth deploy
+run: install build bootstrap synth deploy
 
-setup:
-	npm i -D aws-cdk aws-cdk-local
-	pip install -r requirements.txt
+.PHONY: install build synth deploy bootstrap clean
 
-stop:
-	docker compose down
+# Load environment variables from .env if it exists
+-include .env
+export
 
-compose:
-	docker compose down
-	docker compose up -d
+install:
+	npm install
 
-bootstrap:
-	npx cdklocal bootstrap
+build:
+	npm run build
 
 synth:
-	npx cdklocal synth
+	npm run synth:local
+
+bootstrap:
+	@echo "Setting up AWS credentials for LocalStack..."
+	@export AWS_ACCESS_KEY_ID=test && \
+	export AWS_SECRET_ACCESS_KEY=test && \
+	export AWS_DEFAULT_REGION=eu-west-1 && \
+	npm run bootstrap:local
 
 deploy:
-	npx cdklocal deploy --require-approval never
+	@echo "Deploying to LocalStack..."
+	@export AWS_ACCESS_KEY_ID=test && \
+	export AWS_SECRET_ACCESS_KEY=test && \
+	export AWS_DEFAULT_REGION=eu-west-1 && \
+	npm run build && \
+	npm run deploy:local
 
-list-functions:
-	docker exec -it localstack-main awslocal lambda list-functions
+clean:
+	rm -rf node_modules dist cdk.out
 
-list-user-pools:
-	docker exec -it localstack-main awslocal cognito-idp list-user-pools --max-results 10
-
-list-users-in-pool:
-	docker exec -it localstack-main awslocal cognito-idp list-users --user-pool-id $(pool_id)
+# Quick setup for first-time use
+setup: install build bootstrap
+	@echo "Setup complete! Run 'make deploy' to deploy to LocalStack"

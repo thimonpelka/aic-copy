@@ -1,0 +1,266 @@
+import * as cdk from "aws-cdk-lib";
+import { Construct } from "constructs";
+import * as sqs from "aws-cdk-lib/aws-sqs";
+import * as sns from "aws-cdk-lib/aws-sns";
+import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
+import * as lambda from "aws-cdk-lib/aws-lambda";
+import * as cognito from "aws-cdk-lib/aws-cognito";
+import * as s3 from "aws-cdk-lib/aws-s3";
+import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
+import * as apigateway from "aws-cdk-lib/aws-apigateway";
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+
+interface ELearningStackProps extends cdk.StackProps {
+    isLocal?: boolean;
+}
+
+export class ELearningStack extends cdk.Stack {
+    private userPool: cognito.UserPool;
+    private userPoolClient: cognito.UserPoolClient;
+    private usersTable: dynamodb.Table;
+    private exercisesTable: dynamodb.Table;
+
+    constructor(scope: Construct, id: string, props?: ELearningStackProps) {
+        super(scope, id, props);
+
+        // region TEMPORARY
+        const queue = new sqs.Queue(this, "SampleAppQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+
+        const topic = new sns.Topic(this, "SampleAppTopic");
+
+        topic.addSubscription(new subscriptions.SqsSubscription(queue));
+        // endregion TEMPORARY
+
+        this.setupDynamoDB();
+        this.setupCognito();
+        this.setupLambdas();
+        this.setupWebUI();
+    }
+
+    private setupDynamoDB(): void {
+        // Users Table
+        this.usersTable = new dynamodb.Table(this, "Users", {
+            tableName: "Users",
+            partitionKey: {
+                name: "id",
+                type: dynamodb.AttributeType.STRING,
+            },
+            billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+        });
+
+        // Optional GSI for email lookup (Cognito-compatible)
+        this.usersTable.addGlobalSecondaryIndex({
+            indexName: "EmailIndex",
+            partitionKey: {
+                name: "email",
+                type: dynamodb.AttributeType.STRING,
+            },
+            projectionType: dynamodb.ProjectionType.ALL,
+        });
+
+        // 🏋️‍♂️ Exercises Table
+        this.exercisesTable = new dynamodb.Table(this, "Exercises", {
+            tableName: "Exercises",
+            partitionKey: {
+                name: "userId",
+                type: dynamodb.AttributeType.STRING,
+            },
+            sortKey: {
+                name: "exerciseId",
+                type: dynamodb.AttributeType.STRING,
+            },
+            billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+        });
+
+        // ✅ Outputs for visibility
+        new cdk.CfnOutput(this, "UsersTableName", {
+            value: this.usersTable.tableName,
+        });
+        new cdk.CfnOutput(this, "ExercisesTableName", {
+            value: this.exercisesTable.tableName,
+        });
+    }
+
+    private setupWebUI(): void {
+        // Create an S3 bucket to host the web UI
+        const webUiBucket = new s3.Bucket(this, "WebUIBucket", {
+            websiteIndexDocument: "index.html",
+            publicReadAccess: true,
+            blockPublicAccess: new s3.BlockPublicAccess({
+                blockPublicAcls: false,
+                blockPublicPolicy: false,
+                ignorePublicAcls: false,
+                restrictPublicBuckets: false,
+            }),
+        });
+
+        // Deploy local 'webui' folder to S3
+        new s3deploy.BucketDeployment(this, "DeployWebUI", {
+            sources: [s3deploy.Source.asset("./web_ui/")],
+            retainOnDelete: false,
+            destinationBucket: webUiBucket,
+        });
+
+        new cdk.CfnOutput(this, "WebUIBucketURL", {
+            value: webUiBucket.bucketWebsiteUrl,
+            description: "URL for the web UI",
+        });
+    }
+
+    private createLambda(
+        name: string,
+        codePath: string,
+        environment?: { [key: string]: string },
+    ): lambda.Function {
+        return new lambda.Function(this, name, {
+            runtime: lambda.Runtime.PYTHON_3_11,
+            handler: "handler.lambda_handler",
+            code: lambda.Code.fromAsset(codePath),
+            timeout: cdk.Duration.seconds(30),
+            environment: environment || {},
+        });
+    }
+
+    private setupCognito(): void {
+        // User Pool
+        this.userPool = new cognito.UserPool(this, "UserPool", {
+            userPoolName: "user-pool",
+            selfSignUpEnabled: true,
+            signInAliases: {
+                email: true,
+            },
+            autoVerify: {
+                email: true,
+            },
+            passwordPolicy: {
+                minLength: 8,
+                requireLowercase: true,
+                requireUppercase: true,
+                requireDigits: true,
+                requireSymbols: false,
+            },
+        });
+
+        // User Pool Client
+        this.userPoolClient = new cognito.UserPoolClient(this, "UserPoolClient", {
+            userPool: this.userPool,
+            generateSecret: false,
+            authFlows: {
+                adminUserPassword: true,
+                userPassword: true,
+                userSrp: true,
+            },
+        });
+
+        // Optional: PostConfirmation Lambda to save new users in DynamoDB
+        const postConfirmationLambda = this.createLambda(
+            "SaveUserOnCognitoCreation",
+            "lambdas/save_user_on_cognito_creation",
+            {
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            },
+        );
+
+        // Grant DynamoDB permissions to post-confirmation lambda
+        this.usersTable.grantWriteData(postConfirmationLambda);
+
+        this.userPool.addTrigger(
+            cognito.UserPoolOperation.POST_CONFIRMATION,
+            postConfirmationLambda,
+        );
+    }
+
+    private setupLambdas(): void {
+        // Create Lambdas with environment variables
+        const listExercisesLambda = this.createLambda(
+            "ListExercisesLambda",
+            "lambdas/list_exercises",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+            },
+        );
+
+        const generateExercisesLambda = this.createLambda(
+            "GenerateExercisesLambda",
+            "lambdas/generate_exercises",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            },
+        );
+
+        const userSignupLambda = this.createLambda(
+            "UserSignupLambda",
+            "lambdas/user_signup",
+            {
+                COGNITO_USER_POOL_ID: this.userPool.userPoolId,
+                COGNITO_CLIENT_ID: this.userPoolClient.userPoolClientId,
+            },
+        );
+
+        const userLoginLambda = this.createLambda(
+            "UserLoginLambda",
+            "lambdas/user_login",
+            {
+                COGNITO_USER_POOL_ID: this.userPool.userPoolId,
+                COGNITO_CLIENT_ID: this.userPoolClient.userPoolClientId,
+            },
+        );
+
+        // Grant DynamoDB permissions
+        this.exercisesTable.grantReadData(listExercisesLambda);
+        this.exercisesTable.grantReadWriteData(generateExercisesLambda);
+        this.usersTable.grantReadData(generateExercisesLambda);
+
+        // Create API Gateway
+        const api = new apigateway.RestApi(this, "ELearningApi", {
+            restApiName: "E-Learning API",
+            description: "API for the e-learning platform",
+            defaultCorsPreflightOptions: {
+                allowOrigins: ["*"],
+                allowMethods: ["GET", "POST", "OPTIONS"],
+                allowHeaders: ["Content-Type", "Authorization"],
+            },
+        });
+
+        // Add resources
+        const exercises = api.root.addResource("exercises");
+        const generateExercises = api.root.addResource("generate_exercises");
+        const auth = api.root.addResource("auth");
+        const signup = auth.addResource("signup");
+        const login = auth.addResource("login");
+
+        // Commented out Cognito authorizer as in original Python code
+        // const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
+        //   this,
+        //   'CognitoAuthorizer',
+        //   {
+        //     cognitoUserPools: [this.userPool],
+        //   }
+        // );
+
+        // Add methods
+        exercises.addMethod(
+            "GET",
+            new apigateway.LambdaIntegration(listExercisesLambda),
+        );
+        // authorizer: authorizer,
+        // authorizationType: apigateway.AuthorizationType.COGNITO,
+
+        generateExercises.addMethod(
+            "POST",
+            new apigateway.LambdaIntegration(generateExercisesLambda),
+        );
+        // authorizer: authorizer,
+        // authorizationType: apigateway.AuthorizationType.COGNITO,
+
+        signup.addMethod(
+            "POST",
+            new apigateway.LambdaIntegration(userSignupLambda),
+        );
+
+        login.addMethod("POST", new apigateway.LambdaIntegration(userLoginLambda));
+    }
+}
