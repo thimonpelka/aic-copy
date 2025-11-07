@@ -1,10 +1,6 @@
 run: install build bootstrap synth deploy
 
-.PHONY: install build synth deploy bootstrap clean
-
-# Load environment variables from .env if it exists
--include .env
-export
+.PHONY: install build synth deploy bootstrap clean docker-run
 
 install:
 	npm install
@@ -17,22 +13,14 @@ synth:
 
 bootstrap:
 	@echo "Setting up AWS credentials for LocalStack..."
-	@set AWS_ACCESS_KEY_ID=test && \
-	set AWS_SECRET_ACCESS_KEY=test && \
-	set AWS_DEFAULT_REGION=eu-west-1 && \
-	npm run bootstrap:local
+	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=eu-west-1 npm run bootstrap:local
 
 deploy:
 	@echo "Deploying to LocalStack..."
-	@set AWS_ACCESS_KEY_ID=test && \
-	set AWS_SECRET_ACCESS_KEY=test && \
-	set AWS_DEFAULT_REGION=eu-west-1 && \
-	npm run build && \
-	npm run deploy:local
+	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=eu-west-1 npm run build && npm run deploy:local
 
 clean:
 	rm -rf node_modules dist cdk.out
 
-# Quick setup for first-time use
-setup: install build bootstrap
-	@echo "Setup complete! Run 'make deploy' to deploy to LocalStack"
+docker-run:
+	docker compose up --build app

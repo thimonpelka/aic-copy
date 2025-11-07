@@ -10,7 +10,7 @@
     "test": "jest",
     "cdk": "cdk",
     "deploy": "cdk deploy",
-    "deploy:local": "cdklocal deploy --context local=true",
+    "deploy:local": "cdklocal deploy --context local=true --require-approval never",
     "synth": "cdk synth",
     "synth:local": "cdklocal synth --context local=true",
     "bootstrap:local": "cdklocal bootstrap aws://000000000000/eu-west-1"
