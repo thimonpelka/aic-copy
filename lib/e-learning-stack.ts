@@ -197,7 +197,8 @@ export class ELearningStack extends cdk.Stack {
             "GenerateAdditionLambda",
             "lambdas/generate_addition",
             {
-                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,    
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
@@ -207,6 +208,7 @@ export class ELearningStack extends cdk.Stack {
             "GenerateMultiplicationLambda",
             "lambdas/generate_multiplication",
             {
+                // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
@@ -217,20 +219,12 @@ export class ELearningStack extends cdk.Stack {
             "GenerateDerivativeLambda",
             "lambdas/generate_derivative",
             {
+                // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
 
-
-        const generateExercisesLambda = this.createLambda(
-            "GenerateExercisesLambda",
-            "lambdas/generate_exercises",
-            {
-                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
-                USERS_TABLE_NAME: this.usersTable.tableName,
-            },
-        );
 
         const userSignupLambda = this.createLambda(
             "UserSignupLambda",
@@ -252,8 +246,6 @@ export class ELearningStack extends cdk.Stack {
 
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
-        this.exercisesTable.grantReadWriteData(generateExercisesLambda);
-        this.usersTable.grantReadData(generateExercisesLambda);
 
         // Create API Gateway
         const api = new apigateway.RestApi(this, "ELearningApi", {
@@ -268,42 +260,50 @@ export class ELearningStack extends cdk.Stack {
 
         // Add resources
         const exercises = api.root.addResource("exercises");
-        const generateExercises = api.root.addResource("generate_exercises");
+        const generateAddition = api.root.addResource("generate_addition");
+        const generateMultiplication = api.root.addResource("generate_multiplication");
+        const generateDerivative = api.root.addResource("generate_derivative");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
 
-        //Commented out Cognito authorizer as in original Python code
-        const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
-          this,
-          'CognitoAuthorizer',
-          {
-            cognitoUserPools: [this.userPool],
-          }
-        );
-
+        // Commented out Cognito authorizer as in original Python code
+        // const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
+        //   this,
+        //   'CognitoAuthorizer',
+        //   {
+        //     cognitoUserPools: [this.userPool],
+        //   }
+        // );
 
         // Add methods
         exercises.addMethod(
             "GET",
             new apigateway.LambdaIntegration(listExercisesLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
         );
+        // authorizer: authorizer,
+        // authorizationType: apigateway.AuthorizationType.COGNITO,
 
-
-
-        generateExercises.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateExercisesLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
+        generateAddition.addMethod(
+            "GET",
+            new apigateway.LambdaIntegration(generateAdditionLambda),
         );
+        // authorizer: authorizer,
+        // authorizationType: apigateway.AuthorizationType.COGNITO, 
 
+        generateMultiplication.addMethod(
+            "GET",
+            new apigateway.LambdaIntegration(generateMultiplicationLambda),
+        );
+        // authorizer: authorizer,
+        // authorizationType: apigateway.AuthorizationType.COGNITO,
+
+        generateDerivative.addMethod(
+            "GET",
+            new apigateway.LambdaIntegration(generateDerivativeLambda),
+        );
+        // authorizer: authorizer,
+        // authorizationType: apigateway.AuthorizationType.COGNITO,
 
         signup.addMethod(
             "POST",
