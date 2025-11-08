@@ -242,29 +242,37 @@ export class ELearningStack extends cdk.Stack {
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
 
-        // Commented out Cognito authorizer as in original Python code
-        // const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
-        //   this,
-        //   'CognitoAuthorizer',
-        //   {
-        //     cognitoUserPools: [this.userPool],
-        //   }
-        // );
+        //Commented out Cognito authorizer as in original Python code
+        const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
+          this,
+          'CognitoAuthorizer',
+          {
+            cognitoUserPools: [this.userPool],
+          }
+        );
+
 
         // Add methods
         exercises.addMethod(
             "GET",
             new apigateway.LambdaIntegration(listExercisesLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
         );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
+
+
 
         generateExercises.addMethod(
             "POST",
             new apigateway.LambdaIntegration(generateExercisesLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
         );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
+
 
         signup.addMethod(
             "POST",
