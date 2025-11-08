@@ -191,6 +191,37 @@ export class ELearningStack extends cdk.Stack {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
             },
         );
+        
+
+        const generateAdditionLambda = this.createLambda(
+            "GenerateAdditionLambda",
+            "lambdas/generate_addition",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            },
+        );
+
+
+        const generateMultiplicationLambda = this.createLambda(
+            "GenerateMultiplicationLambda",
+            "lambdas/generate_multiplication",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            },
+        );
+
+
+        const generateDerivativeLambda = this.createLambda(
+            "GenerateDerivativeLambda",
+            "lambdas/generate_derivative",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            },
+        );
+
 
         const generateExercisesLambda = this.createLambda(
             "GenerateExercisesLambda",
