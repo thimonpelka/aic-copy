@@ -1,5 +1,7 @@
 run: install build compose bootstrap synth deploy
 
+run-inside-container: install build bootstrap synth deploy
+
 .PHONY: install build synth deploy bootstrap clean docker-run
 
 install:

@@ -35,7 +35,7 @@ services:
       - EDGE_PORT=4566
     volumes:
       - .:/a
-    command: make run
+    command: make run-inside-container
     networks:
       - localstack-network
 
