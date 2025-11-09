@@ -226,15 +226,6 @@ export class ELearningStack extends cdk.Stack {
             },
         );
 
-        const generateExercisesLambda = this.createLambda(
-            "GenerateExercisesLambda",
-            "lambdas/generate_exercises",
-            {
-                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
-                USERS_TABLE_NAME: this.usersTable.tableName,
-            },
-        );
-
         const userSignupLambda = this.createLambda(
             "UserSignupLambda",
             "lambdas/user_signup",
@@ -288,7 +279,6 @@ export class ELearningStack extends cdk.Stack {
             "generate_multiplication",
         );
         const generateDerivative = api.root.addResource("generate_derivative");
-        const generateExercises = api.root.addResource("generate_exercises");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
@@ -325,16 +315,11 @@ export class ELearningStack extends cdk.Stack {
         // authorizationType: apigateway.AuthorizationType.COGNITO,
 
         generateDerivative.addMethod(
-            "GET",
+            "POST",
             new apigateway.LambdaIntegration(generateDerivativeLambda),
         );
         // authorizer: authorizer,
         // authorizationType: apigateway.AuthorizationType.COGNITO,
-
-        generateExercises.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateExercisesLambda),
-        );
 
         signup.addMethod(
             "POST",
