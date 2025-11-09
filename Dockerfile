@@ -34,4 +34,4 @@ ENV AWS_ACCESS_KEY_ID=test \
     EDGE_PORT=4566
 
 # Default command runs make run (you can override this)
-CMD ["make", "run"]
+CMD ["make", "run-inside-container"]
