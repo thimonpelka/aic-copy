@@ -197,8 +197,6 @@ export class ELearningStack extends cdk.Stack {
             "GenerateAdditionLambda",
             "lambdas/generate_addition",
             {
-                // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
-                // Definitely need here ~ Thimon
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
@@ -208,8 +206,6 @@ export class ELearningStack extends cdk.Stack {
             "GenerateMultiplicationLambda",
             "lambdas/generate_multiplication",
             {
-                // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
-                // Definitely need here ~ Thimon
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
@@ -219,8 +215,6 @@ export class ELearningStack extends cdk.Stack {
             "GenerateDerivativeLambda",
             "lambdas/generate_derivative",
             {
-                // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
-                // Definitely need here ~ Thimon
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
