@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import * as sqs from "aws-cdk-lib/aws-sqs";
+import * as acm from "aws-cdk-lib/aws-certificatemanager"
 import * as sns from "aws-cdk-lib/aws-sns";
 import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
 import * as lambda from "aws-cdk-lib/aws-lambda";
@@ -191,40 +192,48 @@ export class ELearningStack extends cdk.Stack {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
             },
         );
-        
 
         const generateAdditionLambda = this.createLambda(
             "GenerateAdditionLambda",
             "lambdas/generate_addition",
             {
                 // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
-                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,    
+                // Definitely need here ~ Thimon
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
-
 
         const generateMultiplicationLambda = this.createLambda(
             "GenerateMultiplicationLambda",
             "lambdas/generate_multiplication",
             {
                 // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
+                // Definitely need here ~ Thimon
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
-
 
         const generateDerivativeLambda = this.createLambda(
             "GenerateDerivativeLambda",
             "lambdas/generate_derivative",
             {
                 // ToDo: probably not needed here (no access to DB/User-table in the lambda) --> will look into it tomorrow (JONAS)
+                // Definitely need here ~ Thimon
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
 
+        const generateExercisesLambda = this.createLambda(
+            "GenerateExercisesLambda",
+            "lambdas/generate_exercises",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            },
+        );
 
         const userSignupLambda = this.createLambda(
             "UserSignupLambda",
@@ -258,11 +267,28 @@ export class ELearningStack extends cdk.Stack {
             },
         });
 
+        const cert = new acm.Certificate(
+            this,
+            "DummyCertificate",
+            {
+                domainName: "elearning.localhost"
+            }
+        )
+
+        const domainName = new apigateway.DomainName(this, "CustomDomain", {
+            domainName: "elearning.localhost",
+            certificate: cert,
+            endpointType: apigateway.EndpointType.EDGE,
+        });
+
         // Add resources
         const exercises = api.root.addResource("exercises");
         const generateAddition = api.root.addResource("generate_addition");
-        const generateMultiplication = api.root.addResource("generate_multiplication");
+        const generateMultiplication = api.root.addResource(
+            "generate_multiplication",
+        );
         const generateDerivative = api.root.addResource("generate_derivative");
+        const generateExercises = api.root.addResource("generate_exercises");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
@@ -285,14 +311,14 @@ export class ELearningStack extends cdk.Stack {
         // authorizationType: apigateway.AuthorizationType.COGNITO,
 
         generateAddition.addMethod(
-            "GET",
+            "POST",
             new apigateway.LambdaIntegration(generateAdditionLambda),
         );
         // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO, 
+        // authorizationType: apigateway.AuthorizationType.COGNITO,
 
         generateMultiplication.addMethod(
-            "GET",
+            "POST",
             new apigateway.LambdaIntegration(generateMultiplicationLambda),
         );
         // authorizer: authorizer,
@@ -305,11 +331,22 @@ export class ELearningStack extends cdk.Stack {
         // authorizer: authorizer,
         // authorizationType: apigateway.AuthorizationType.COGNITO,
 
+        generateExercises.addMethod(
+            "POST",
+            new apigateway.LambdaIntegration(generateExercisesLambda),
+        );
+
         signup.addMethod(
             "POST",
             new apigateway.LambdaIntegration(userSignupLambda),
         );
 
         login.addMethod("POST", new apigateway.LambdaIntegration(userLoginLambda));
+
+        // Map API to custom domain
+        domainName.addBasePathMapping(api);
+        new cdk.CfnOutput(this, "API", {
+            value: domainName.domainName,
+        });
     }
 }
