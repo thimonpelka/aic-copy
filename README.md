@@ -25,7 +25,9 @@ Npm is used to install the necessary aws/cdk cli tools. It can be downloaded und
 
 The Application is designed to be started with only one command. To achieve this we use a [Makefile](https://www.c-howto.de/tutorial/makefiles/).
 
-You can run the application using `make run`.
+However, since this application requires the LocalStack Pro Version you need to provide your correct credentials in a .env file. This can be done by copying the .env.example file and adjusting the environment variables correctly.
+
+You can then run the application using `make run`.
 
 ## Useful commands
 
