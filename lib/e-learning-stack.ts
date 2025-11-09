@@ -269,9 +269,7 @@ export class ELearningStack extends cdk.Stack {
         // Add resources
         const exercises = api.root.addResource("exercises");
         const generateAddition = api.root.addResource("generate_addition");
-        const generateMultiplication = api.root.addResource(
-            "generate_multiplication",
-        );
+        const generateMultiplication = api.root.addResource("generate_multiplication");
         const generateDerivative = api.root.addResource("generate_derivative");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
