@@ -24,9 +24,10 @@ def lambda_handler(event, context):
 
         response = client.admin_create_user(
             UserPoolId=COGNITO_USER_POOL_ID,
-            Username=username,
+            Username=email,
             TemporaryPassword=password,
             UserAttributes=[
+                {"Name": "custom:display_username", "Value": username},
                 {"Name": "email", "Value": email},
                 {"Name": "email_verified", "Value": "true"}
             ],
@@ -36,7 +37,7 @@ def lambda_handler(event, context):
         # Optionally: set password permanently
         client.admin_set_user_password(
             UserPoolId=COGNITO_USER_POOL_ID,
-            Username=username,
+            Username=email,
             Password=password,
             Permanent=True
         )

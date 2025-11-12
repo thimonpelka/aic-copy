@@ -13,7 +13,6 @@ services:
       - HOSTNAME_EXTERNAL=localhost
       - HOSTNAME=localhost
       - AWS_ENDPOINT_URL=http://localhost:4566
-      # Hier eigenes Token für pro version nach dem "="
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
     volumes:
       - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"

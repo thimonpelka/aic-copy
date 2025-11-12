@@ -152,6 +152,9 @@ export class ELearningStack extends cdk.Stack {
                 requireDigits: true,
                 requireSymbols: false,
             },
+            customAttributes: {
+                display_username: new cognito.StringAttribute({ mutable: true })
+            }
         });
 
         // User Pool Client
@@ -276,25 +279,32 @@ export class ELearningStack extends cdk.Stack {
         const login = auth.addResource("login");
 
         // Commented out Cognito authorizer as in original Python code
-        // const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
-        //   this,
-        //   'CognitoAuthorizer',
-        //   {
-        //     cognitoUserPools: [this.userPool],
-        //   }
-        // );
+        const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
+          this,
+          'CognitoAuthorizer',
+          {
+            cognitoUserPools: [this.userPool],
+          }
+        );
 
         // Add methods
         exercises.addMethod(
             "GET",
             new apigateway.LambdaIntegration(listExercisesLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
         );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
+
 
         generateAddition.addMethod(
             "POST",
             new apigateway.LambdaIntegration(generateAdditionLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
         );
         // authorizer: authorizer,
         // authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -302,6 +312,10 @@ export class ELearningStack extends cdk.Stack {
         generateMultiplication.addMethod(
             "POST",
             new apigateway.LambdaIntegration(generateMultiplicationLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
         );
         // authorizer: authorizer,
         // authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -309,6 +323,10 @@ export class ELearningStack extends cdk.Stack {
         generateDerivative.addMethod(
             "POST",
             new apigateway.LambdaIntegration(generateDerivativeLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
         );
         // authorizer: authorizer,
         // authorizationType: apigateway.AuthorizationType.COGNITO,
