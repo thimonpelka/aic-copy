@@ -21,23 +21,6 @@ services:
     networks:
       - localstack-network
 
-  app:
-    build: .
-    container_name: localstack-cdk-app
-    depends_on:
-      - localstack
-    environment:
-      - AWS_ACCESS_KEY_ID=test
-      - AWS_SECRET_ACCESS_KEY=test
-      - AWS_DEFAULT_REGION=eu-west-1
-      - LOCALSTACK_HOSTNAME=localstack
-      - EDGE_PORT=4566
-    volumes:
-      - .:/a
-    command: make run-inside-container
-    networks:
-      - localstack-network
-
 networks:
   localstack-network:
     driver: bridge

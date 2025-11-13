@@ -58,3 +58,5 @@ env/
 .env
 dist
 coverage
+
+.null*.py

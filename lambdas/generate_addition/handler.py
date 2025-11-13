@@ -2,7 +2,7 @@ import os
 import random
 import uuid
 import boto3
-from lambdas.return_messages import user_missing_message, successful_creation_message, error_message
+from return_messages import user_missing_message, successful_creation_message, error_message
 
 
 # Get database for database interaction

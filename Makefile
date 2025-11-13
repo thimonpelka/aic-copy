@@ -1,8 +1,11 @@
-run: install build compose bootstrap synth deploy
-
-run-inside-container: install build bootstrap synth deploy
-
 .PHONY: install build synth deploy bootstrap clean docker-run
+
+include .env
+export
+
+run: install build build-frontend compose bootstrap synth deploy
+
+run-inside-container: install build build-frontend bootstrap synth deploy
 
 install:
 	npm install
@@ -31,5 +34,11 @@ deploy:
 clean:
 	rm -rf node_modules dist cdk.out
 
+build-frontend:
+	cd web_ui/elearning-frontend && npm i && ng build
+
 docker-run:
-	docker compose up --build app
+	docker compose -f docker-compose-local.yml up --build app
+
+serve-web:
+	cd web_ui/elearning-frontend && ng serve
