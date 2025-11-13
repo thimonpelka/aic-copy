@@ -57,3 +57,4 @@ env/
 
 .env
 dist
+coverage
