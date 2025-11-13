@@ -1,0 +1,14 @@
+<h2>List of Exercises:</h2>
+
+<div *ngIf="loaded && exercises.length == 0">
+All Exercises completed.
+</div>
+
+<div *ngFor="let exercise of exercises">
+  <div>Exercise Type: {{ exercise.type }}</div>
+  <div>Task: {{ exercise.task }}</div>
+  <div>Already Submitted: {{ exercise.solution_submitted }}</div>
+  <div>Solved correctly: {{ exercise.solved }}</div>
+</div>
+
+<div>{{ errorMessage }}</div>

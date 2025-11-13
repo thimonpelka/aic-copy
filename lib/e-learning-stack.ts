@@ -121,6 +121,7 @@ export class ELearningStack extends cdk.Stack {
         const webUiBucket = new s3.Bucket(this, "WebUIBucket", {
             bucketName: this.bucketName,
             websiteIndexDocument: "index.html",
+            websiteErrorDocument: "index.html",
             publicReadAccess: true,
             blockPublicAccess: new s3.BlockPublicAccess({
                 blockPublicAcls: false,
@@ -134,7 +135,7 @@ export class ELearningStack extends cdk.Stack {
 
         // Deploy local 'webui' folder to S3
         new s3deploy.BucketDeployment(this, "DeployWebUI", {
-            sources: [s3deploy.Source.asset("./web_ui/")],
+            sources: [s3deploy.Source.asset("./web_ui/elearning-frontend/dist/elearning-frontend/browser")],
             retainOnDelete: false,
             destinationBucket: webUiBucket,
         });
@@ -277,6 +278,11 @@ export class ELearningStack extends cdk.Stack {
                 allowOrigins: ["*"],
                 allowMethods: ["GET", "POST", "OPTIONS"],
                 allowHeaders: ["Content-Type", "Authorization"],
+                exposeHeaders: [
+                    "Access-Control-Allow-Origin",
+                    "Access-Control-Allow-Headers",
+                    "Access-Control-Allow-Methods",
+                ],
             },
         });
 
@@ -321,7 +327,6 @@ export class ELearningStack extends cdk.Stack {
                 authorizationType: apigateway.AuthorizationType.COGNITO,
             }
         );
-
 
         generateAddition.addMethod(
             "POST",

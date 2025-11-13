@@ -32,7 +32,10 @@ def lambda_handler(event, context):
             if 'authorizer' not in event['requestContext']:
                 return {
                     "statusCode": 400,
-                    'headers': {'Content-Type': 'application/json'},
+                    'headers': {
+                        'Content-Type': 'application/json',
+                        'Access-Control-Allow-Origin': '*',
+                    },
                     'body': {
                         "error": "Not logged in"
                     }
@@ -49,7 +52,7 @@ def lambda_handler(event, context):
         for item in response.get('Items', []):
             if (item['userId'] == user_sub):
                 exercises.append({
-                    'courseId': item['userId'],
+                    'userId': item['userId'],
                     'type': item.get('type'),
                     'task': item.get('task'),
                     'solution_submitted': bool(item.get('solution_submitted')),
@@ -59,7 +62,10 @@ def lambda_handler(event, context):
         print(f"Succesfully queried exercises: {exercises}")
         return {
             'statusCode': 200,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+            },
             'body': json.dumps({'exercises': exercises})
         }
 
@@ -67,6 +73,9 @@ def lambda_handler(event, context):
         print(f"Error occured during lambda: {e}")
         return {
             'statusCode': 500,
-            'headers': {'Content-Type': 'application/json'},
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*',
+            },
             'body': json.dumps({'error': str(e)})
         }
