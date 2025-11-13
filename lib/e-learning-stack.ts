@@ -51,17 +51,17 @@ export class ELearningStack extends cdk.Stack {
      * Creates the SNS-topics and corresponding SQS-queues, the queues are then subscribed to the topics.
      */
     private setupSNS_SQS(): void {
-        this.additionTopic = new sns.Topic(this, "addition");
-        this.multiplicationTopic = new sns.Topic(this, "multiplication");
-        this.derivativesTopic = new sns.Topic(this, "derivatives")
+        this.additionTopic = new sns.Topic(this, "additionTopic");
+        this.multiplicationTopic = new sns.Topic(this, "multiplicationTopic");
+        this.derivativesTopic = new sns.Topic(this, "derivativesTopic")
 
-        this.additionQueue = new sqs.Queue(this, "addition", {
+        this.additionQueue = new sqs.Queue(this, "additionQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
         });
-        this.multiplicationQueue = new sqs.Queue(this, "multiplication", {
+        this.multiplicationQueue = new sqs.Queue(this, "multiplicationQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
         });
-        this.derivativesQueue = new sqs.Queue(this, "derivatives", {
+        this.derivativesQueue = new sqs.Queue(this, "derivativesQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
         });
 
