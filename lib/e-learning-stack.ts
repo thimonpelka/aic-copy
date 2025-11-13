@@ -24,6 +24,15 @@ export class ELearningStack extends cdk.Stack {
     private isLocal: boolean;
     private bucketName: string;
 
+    private additionTopic: sns.Topic;
+    private multiplicationTopic: sns.Topic;
+    private derivativesTopic: sns.Topic;
+
+    private additionQueue: sqs.Queue;
+    private multiplicationQueue: sqs.Queue;
+    private derivativesQueue: sqs.Queue;
+
+
     constructor(scope: Construct, id: string, props?: ELearningStackProps) {
         super(scope, id, props);
 
@@ -31,21 +40,37 @@ export class ELearningStack extends cdk.Stack {
         // Generate a simple, valid bucket name
         this.bucketName = props?.bucketName || "elearning-webui-bucket";
 
-        // region TEMPORARY
-        const queue = new sqs.Queue(this, "SampleAppQueue", {
-            visibilityTimeout: cdk.Duration.seconds(300),
-        });
-
-        const topic = new sns.Topic(this, "SampleAppTopic");
-
-        topic.addSubscription(new subscriptions.SqsSubscription(queue));
-        // endregion TEMPORARY
-
+        this.setupSNS_SQS();
         this.setupDynamoDB();
         this.setupCognito();
         this.setupLambdas();
         this.setupWebUI();
     }
+
+    /**
+     * Creates the SNS-topics and corresponding SQS-queues, the queues are then subscribed to the topics.
+     */
+    private setupSNS_SQS(): void {
+        this.additionTopic = new sns.Topic(this, "addition");
+        this.multiplicationTopic = new sns.Topic(this, "multiplication");
+        this.derivativesTopic = new sns.Topic(this, "derivatives")
+
+        this.additionQueue = new sqs.Queue(this, "addition", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+        this.multiplicationQueue = new sqs.Queue(this, "multiplication", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+        this.derivativesQueue = new sqs.Queue(this, "derivatives", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+
+        this.additionTopic.addSubscription(new subscriptions.SqsSubscription(this.additionQueue));
+        this.multiplicationTopic.addSubscription(new subscriptions.SqsSubscription(this.multiplicationQueue));
+        this.derivativesTopic.addSubscription(new subscriptions.SqsSubscription(this.derivativesQueue));
+
+    }
+
 
     private setupDynamoDB(): void {
         // Users Table
@@ -343,5 +368,16 @@ export class ELearningStack extends cdk.Stack {
         new cdk.CfnOutput(this, "API", {
             value: domainName.domainName,
         });
+
+        // connect lambdas to be triggered by queues
+        this.additionQueue.grantConsumeMessages(generateAdditionLambda)
+        generateAdditionLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.additionQueue))
+
+        this.multiplicationQueue.grantConsumeMessages(generateMultiplicationLambda)
+        generateMultiplicationLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.multiplicationQueue))
+
+        this.derivativesQueue.grantConsumeMessages(generateDerivativeLambda)
+        generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesQueue))
+
     }
 }
