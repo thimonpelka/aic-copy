@@ -35,7 +35,7 @@ clean:
 	rm -rf node_modules dist cdk.out
 
 build-frontend:
-	cd web_ui/elearning-frontend && npm i && ng build
+	cd web_ui/elearning-frontend && npm i && npx ng build
 
 docker-run:
 	docker compose -f docker-compose-local.yml up --build app
