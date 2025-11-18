@@ -1,1 +1,24 @@
-<p>login works!</p>
+<html>
+  <head>
+  </head>
+  <body>
+    <form>
+      <div>
+        <label>E-Mail</label>
+        <input type="email" [(ngModel)]="email" required>
+      </div>
+      <div>
+        <label>Password</label>
+        <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" required>
+      </div>
+      <button type="button" (click)="showPassword = !showPassword">
+        Toggle Password visibility
+      </button>
+      <div>
+        <button type="submit" (click) = "login()">
+          Login
+        </button>
+      </div>
+    </form>
+  </body>
+</html>

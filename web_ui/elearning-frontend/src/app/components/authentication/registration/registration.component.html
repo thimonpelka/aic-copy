@@ -1,1 +1,53 @@
-<p>registration works!</p>
+<html>
+<head>
+
+</head>
+  <body>
+    <form>
+      <div>
+        <span>
+          <label>
+            First Name
+          </label>
+          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName">
+        </span>
+        <span>
+          <label>
+            Last Name
+          </label>
+          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName">
+        </span>
+      </div>
+      <div>
+        <label>
+          Email
+        </label>
+        <input type="email" required [(ngModel)]="email">
+      </div>
+      <div>
+        <span>
+          <label>
+            Password
+          </label>
+          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password">
+        </span>
+        <span>
+          <label>
+            Confirm Password
+          </label>
+          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword">
+        </span>
+        <button type="button" (click)="showPassword = !showPassword">
+          Toggle Password visibility
+        </button>
+      </div>
+      <div>
+        <button type="submit" (click) = "submitRegistration()">
+          Submit
+        </button>
+      </div>
+    </form>
+  </body>
+</html>
+
+
