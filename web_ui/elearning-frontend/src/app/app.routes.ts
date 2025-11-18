@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { ExercisesListComponent } from './components/exercises-list/exercises-list.component';
+import { ExercisesListComponent } from './components/exercises/exercises-list/exercises-list.component';
 
 export const routes: Routes = [
   { path: 'exercises', component: ExercisesListComponent },
