@@ -27,9 +27,7 @@ def lambda_handler(event, context):
             Username=email,
             TemporaryPassword=password,
             UserAttributes=[
-                {"Name": "custom:display_username", "Value": username},
-                {"Name": "email", "Value": email},
-                {"Name": "email_verified", "Value": "true"}
+                {"Name": "custom:display_username", "Value": username}
             ],
             MessageAction="SUPPRESS"  # prevent email sending
         )
