@@ -9,33 +9,33 @@
           <label>
             First Name
           </label>
-          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName">
+          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName" name="firstname">
         </span>
         <span>
           <label>
             Last Name
           </label>
-          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName">
+          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName" name="lastname">
         </span>
       </div>
       <div>
         <label>
           Email
         </label>
-        <input type="email" required [(ngModel)]="email">
+        <input type="email" required [(ngModel)]="email" name="email">
       </div>
       <div>
         <span>
           <label>
             Password
           </label>
-          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password">
+          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password" name="password">
         </span>
         <span>
           <label>
             Confirm Password
           </label>
-          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword">
+          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword" name="confirmPassword">
         </span>
         <button type="button" (click)="showPassword = !showPassword">
           Toggle Password visibility
