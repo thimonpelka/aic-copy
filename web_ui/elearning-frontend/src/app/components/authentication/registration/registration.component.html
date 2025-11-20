@@ -5,18 +5,16 @@
   <body>
     <form>
       <div>
-        <span>
-          <label>
-            First Name
-          </label>
-          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName" name="firstname">
-        </span>
-        <span>
-          <label>
-            Last Name
-          </label>
-          <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName" name="lastname">
-        </span>
+        <label>
+          First Name
+        </label>
+        <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName" name="firstname">
+      </div>
+      <div>
+        <label>
+          Last Name
+        </label>
+        <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName" name="lastname">
       </div>
       <div>
         <label>
@@ -25,25 +23,26 @@
         <input type="email" required [(ngModel)]="email" name="email">
       </div>
       <div>
-        <span>
-          <label>
-            Password
-          </label>
-          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password" name="password">
-        </span>
-        <span>
-          <label>
-            Confirm Password
-          </label>
-          <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword" name="confirmPassword">
-        </span>
-        <button type="button" (click)="showPassword = !showPassword">
+        <label>
+          Password
+        </label>
+        <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password" name="password">
+
+      </div>
+      <div>
+        <label>
+          Confirm Password
+        </label>
+        <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword" name="confirmPassword">
+      </div>
+      <div class="btn-div">
+        <button type="button" (click)="showPassword = !showPassword" id="visibility-btn">
           Toggle Password visibility
         </button>
       </div>
-      <div>
-        <button type="submit" (click) = "submitRegistration()">
-          Submit
+      <div class="btn-div">
+        <button type="submit" (click) = "submitRegistration()" id="registration-btn">
+          Register
         </button>
       </div>
     </form>
