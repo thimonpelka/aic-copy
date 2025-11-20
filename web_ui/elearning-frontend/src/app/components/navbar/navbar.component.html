@@ -1,1 +1,18 @@
-<p>navbar works!</p>
+<html>
+    <body>
+        <span>
+            <p>
+                Elearning Platform
+            </p>
+        </span>
+
+        <span *ngIf=isLoggedIn>
+            picture
+
+            username
+        </span>
+        <button *ngIf="!isLoggedIn" [routerLink]="['login']">
+           Login
+        </button>
+    </body>
+</html>

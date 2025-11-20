@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import {FormsModule, NgForm} from '@angular/forms';
 import {RegistrationDto} from '../../../dto/registrationDto';
 import {AuthenticationService} from '../../../services/exercise/authentication.service';
-
+import {Router} from '@angular/router';
 @Component({
   selector: 'app-registration',
   standalone: true,
@@ -14,8 +14,8 @@ import {AuthenticationService} from '../../../services/exercise/authentication.s
 })
 export class RegistrationComponent {
   constructor(
-    private authenticationService: AuthenticationService
-
+    private authenticationService: AuthenticationService,
+    private router: Router,
   ){
   }
 
@@ -35,6 +35,7 @@ export class RegistrationComponent {
         next: (response) => {
           console.log("Username:", response.username);
           console.log("message:", response.message);
+          this.router.navigate(['login']);
         },
         error: (err) => {
           // also logs status for errors
