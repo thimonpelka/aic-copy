@@ -41,4 +41,4 @@ docker-run:
 	docker compose -f docker-compose-local.yml up --build app
 
 serve-web:
-	cd web_ui/elearning-frontend && ng serve
+	cd web_ui/elearning-frontend && npx ng serve

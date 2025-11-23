@@ -24,7 +24,11 @@
     "aws-cdk-local": "^2.10.0",
     "ts-node": "^10.9.1",
     "typescript": "~5.2.2",
-    "@angular/cli": "^16.2.0"
+    "@angular/cli": "^16.2.0",
+    "@types/http-proxy": "^1.17.17",
+    "@types/jasmine": "^4.3.2",
+    "@types/mute-stream": "^0.0.4",
+    "@types/wrap-ansi": "^8.1.0"
   },
   "dependencies": {
     "aws-cdk-lib": "2.100.0",
@@ -32,6 +36,7 @@
     "source-map-support": "^0.5.21",
     "@angular/core": "^16.2.0",
     "@angular/common": "^16.2.0",
+    "@angular/router": "^16.2.0",
     "@angular/platform-browser": "^16.2.0",
     "@angular/platform-browser-dynamic": "^16.2.0",
     "rxjs": "^7.8.0",
