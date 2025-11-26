@@ -1,1 +1,25 @@
-<p>solve-exercises works!</p>
+<h2>Addition</h2>
+<div *ngIf="unsolvedAddition.length > 0">
+  {{ unsolvedAddition[0].task }}
+</div>
+<div *ngIf="unsolvedAddition.length === 0">
+  No unsolved addition exercises.
+</div>
+
+
+<h2>Multiplication</h2>
+<div *ngIf="unsolvedMultiplication.length > 0">
+  {{ unsolvedMultiplication[0].task }}
+</div>
+<div *ngIf="unsolvedMultiplication.length === 0">
+  No unsolved multiplication exercises.
+</div>
+
+
+<h2>Derivative</h2>
+<div *ngIf="unsolvedDerivative.length > 0">
+  {{ unsolvedDerivative[0].task }}
+</div>
+<div *ngIf="unsolvedDerivative.length === 0">
+  No unsolved derivative exercises.
+</div>
