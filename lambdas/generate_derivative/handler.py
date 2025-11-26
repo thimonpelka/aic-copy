@@ -62,6 +62,7 @@ def lambda_handler(event, context):
                 'type': EXERCISE_TYPE,
                 'task': generate_task(),
                 'solution_submitted': False,
+                'user_solution': '',
                 'solved': False,
             }
             exercises_table.put_item(Item=item)
