@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExerciseService } from '../../services/exercise/exercise.service';
 import { ExerciseDto } from '../../dto/exerciseDto';
 
 @Component({
   selector: 'app-solve-exercises',
   standalone: true,
-  imports: [ CommonModule, RouterModule ],
+  imports: [ CommonModule, RouterModule, FormsModule ],
   templateUrl: './solve-exercises.component.html',
   styleUrl: './solve-exercises.component.css'
 })
