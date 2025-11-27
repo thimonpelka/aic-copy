@@ -11,6 +11,7 @@ import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 
+
 interface ELearningStackProps extends cdk.StackProps {
     isLocal?: boolean;
     bucketName?: string;
@@ -32,9 +33,19 @@ export class ELearningStack extends cdk.Stack {
     private multiplicationQueue: sqs.Queue;
     private derivativesQueue: sqs.Queue;
 
+    private sharedLayer: lambda.LayerVersion;
+
+    
+
 
     constructor(scope: Construct, id: string, props?: ELearningStackProps) {
         super(scope, id, props);
+
+        this.sharedLayer = new lambda.LayerVersion(this, "sharedLayer", {
+            code: lambda.Code.fromAsset("layers"),
+            compatibleRuntimes: [ lambda.Runtime.PYTHON_3_11, ],
+            description: "Shared libraries + dependencies",
+        });
 
         this.isLocal = props?.isLocal || false;
         // Generate a simple, valid bucket name
@@ -45,6 +56,8 @@ export class ELearningStack extends cdk.Stack {
         this.setupCognito();
         this.setupLambdas();
         this.setupWebUI();
+
+        
     }
 
     /**
@@ -147,17 +160,16 @@ export class ELearningStack extends cdk.Stack {
         });
     }
 
-    private createLambda(
-        name: string,
-        codePath: string,
-        environment?: { [key: string]: string },
-    ): lambda.Function {
+    private createLambda(name: string,
+                         codePath: string,
+                         environment?: { [key: string]: string }, ): lambda.Function {
         return new lambda.Function(this, name, {
-            runtime: lambda.Runtime.PYTHON_3_11,
-            handler: "handler.lambda_handler",
-            code: lambda.Code.fromAsset(codePath),
-            timeout: cdk.Duration.seconds(30),
-            environment: environment || {},
+                                         runtime: lambda.Runtime.PYTHON_3_11,
+                                         handler: "handler.lambda_handler",
+                                         code: lambda.Code.fromAsset(codePath),
+                                         layers: [ this.sharedLayer ],
+                                         timeout: cdk.Duration.seconds(30),
+                                         environment: environment || {},
         });
     }
 
