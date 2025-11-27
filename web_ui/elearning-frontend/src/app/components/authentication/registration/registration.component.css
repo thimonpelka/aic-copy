@@ -1,0 +1,62 @@
+form{
+    justify-self: center;
+}
+body{
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+div{
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    column-gap: 50px;
+}
+
+button{
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 16px;
+}
+.btn-div{
+    display: flex;
+    justify-content: center;
+
+}
+
+#visibility-btn {
+    background: transparent;
+    padding: 6px;
+    color: #6b7280;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#visibility-btn:hover {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+#visibility-btn:active {
+    background-color: #d1d5db;
+}
+
+#registration-btn{
+    width: 50%;
+    justify-self: center;
+    background-color: #3b82f6;
+    color: white;
+    padding: 10px 20px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+#registration-btn:hover {
+    background-color: #2563eb;
+}
+
+#registration-btn:active {
+    transform: scale(0.97);
+}
