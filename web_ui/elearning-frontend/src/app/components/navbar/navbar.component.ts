@@ -20,7 +20,6 @@ export class NavbarComponent {
         this.checkLogin()
     }
 
-
     checkLogin(): void {
         const username = localStorage.getItem('username');
         const token = localStorage.getItem('id_token');

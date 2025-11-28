@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import {Component, ViewChild} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {NavbarComponent} from "./components/navbar/navbar.component";
 
@@ -11,4 +11,11 @@ import {NavbarComponent} from "./components/navbar/navbar.component";
 })
 export class AppComponent {
   title = 'elearning-frontend';
+  @ViewChild('navbar') navbar!: NavbarComponent;
+
+  refreshNavbar() {
+    if (this.navbar) {
+      this.navbar.checkLogin();
+    }
+  }
 }

@@ -1,18 +1,18 @@
-<html>
-    <body>
+
+<body>
+    <div>
         <span>
-            <p>
                 Elearning Platform
-            </p>
         </span>
 
         <span *ngIf=isLoggedIn>
+            <!--TODO add picture or placeholder in case user hasn't uploaded a picture-->
             picture
-
-            username
+            {{username}}
         </span>
         <button *ngIf="!isLoggedIn" [routerLink]="['login']">
            Login
         </button>
-    </body>
-</html>
+    </div>
+</body>
+

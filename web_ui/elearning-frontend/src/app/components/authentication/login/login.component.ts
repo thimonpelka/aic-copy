@@ -3,6 +3,7 @@ import {AuthenticationService} from '../../../services/exercise/authentication.s
 import {LoginDto} from '../../../dto/loginDto';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from "@angular/router";
+import {AppComponent} from "../../../app.component";
 
 @Component({
   selector: 'app-login',
@@ -18,7 +19,8 @@ export class LoginComponent {
 
   constructor(
     private authenticationService: AuthenticationService,
-    private router: Router
+    private router: Router,
+    private app: AppComponent,
   ) {
   }
 
@@ -29,13 +31,12 @@ export class LoginComponent {
   login() {
     console.log("email: " + this.email + ", password: " + this.password);
     const loginDto = new LoginDto(this.email, this.password);
+    this.app.refreshNavbar();
     this.authenticationService.login(loginDto).subscribe({
       next: (response) => {
-        //TODO remove token from log
-        //TODO save token somewhere (cache, session,...)
-        console.log("id_token:", response.id_token);
         localStorage.setItem("id_token", response.id_token);
-        localStorage.setItem("username: ", response.username)
+        localStorage.setItem("username", response.username)
+        this.app.refreshNavbar();
         this.router.navigate(['home']);
       },
       error: (err) => {
@@ -43,6 +44,10 @@ export class LoginComponent {
         console.error("Error body:", err.error);
       }
     });
+  }
+
+  goToRegistration() {
+    this.router.navigate(['/registration']);
   }
 
 }

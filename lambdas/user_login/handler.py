@@ -34,6 +34,17 @@ def lambda_handler(event, context):
             }
         )
 
+        user = client.admin_get_user(
+            UserPoolId=COGNITO_USER_POOL_ID,
+            Username=email
+            )
+
+        display_username = None
+        for attr in user["UserAttributes"]:
+            if attr["Name"] == "custom:display_username":
+                display_username = attr["Value"]
+                break
+
         return {
             "statusCode": 200,
             "headers": {
@@ -43,7 +54,8 @@ def lambda_handler(event, context):
             "body": json.dumps({
                 "id_token": response["AuthenticationResult"]["IdToken"],
                 "access_token": response["AuthenticationResult"]["AccessToken"],
-                "refresh_token": response["AuthenticationResult"]["RefreshToken"]
+                "refresh_token": response["AuthenticationResult"]["RefreshToken"],
+                "username": display_username
             })
         }
 

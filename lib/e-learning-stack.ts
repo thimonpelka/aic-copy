@@ -111,6 +111,7 @@ export class ELearningStack extends cdk.Stack {
                 name: "exerciseId",
                 type: dynamodb.AttributeType.STRING,
             },
+            stream: dynamodb.StreamViewType.NEW_IMAGE,
             billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
         });
 
@@ -271,6 +272,14 @@ export class ELearningStack extends cdk.Stack {
             {
                 COGNITO_USER_POOL_ID: this.userPool.userPoolId,
                 COGNITO_CLIENT_ID: this.userPoolClient.userPoolClientId,
+            },
+        );
+        const dbStreamLambda = this.createLambda(
+            "DBStreamLambda",
+            "lambdas/watcher",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
 
