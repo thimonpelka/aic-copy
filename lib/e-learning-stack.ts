@@ -1,5 +1,5 @@
 import * as cdk from "aws-cdk-lib";
-import { Construct } from "constructs";
+import {Construct} from "constructs";
 import * as sqs from "aws-cdk-lib/aws-sqs";
 import * as acm from "aws-cdk-lib/aws-certificatemanager"
 import * as sns from "aws-cdk-lib/aws-sns";
@@ -10,6 +10,8 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as cr from 'aws-cdk-lib/custom-resources';
 
 interface ELearningStackProps extends cdk.StackProps {
     isLocal?: boolean;
@@ -39,6 +41,11 @@ export class ELearningStack extends cdk.Stack {
         this.isLocal = props?.isLocal || false;
         // Generate a simple, valid bucket name
         this.bucketName = props?.bucketName || "elearning-webui-bucket";
+        if (this.isLocal) {
+            console.log("Running against LocalStack");
+        } else {
+            console.log("Running against real AWS");
+        }
 
         this.setupSNS_SQS();
         this.setupDynamoDB();
@@ -179,7 +186,7 @@ export class ELearningStack extends cdk.Stack {
                 requireSymbols: false,
             },
             customAttributes: {
-                display_username: new cognito.StringAttribute({ mutable: true })
+                display_username: new cognito.StringAttribute({mutable: true})
             }
         });
 
@@ -311,11 +318,11 @@ export class ELearningStack extends cdk.Stack {
 
         // Commented out Cognito authorizer as in original Python code
         const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
-          this,
-          'CognitoAuthorizer',
-          {
-            cognitoUserPools: [this.userPool],
-          }
+            this,
+            'CognitoAuthorizer',
+            {
+                cognitoUserPools: [this.userPool],
+            }
         );
 
         // Add methods
@@ -383,6 +390,44 @@ export class ELearningStack extends cdk.Stack {
 
         this.derivativesQueue.grantConsumeMessages(generateDerivativeLambda)
         generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesQueue))
+
+        const seedTestUserLambda = new lambda.Function(this, "TestUserGenerationLambda", {
+            runtime: lambda.Runtime.PYTHON_3_11,
+            handler: "handler.lambda_handler",
+            code: lambda.Code.fromAsset("lambdas/test_user_generator"), // create this folder
+            environment: {
+                USERS_TABLE_NAME: this.usersTable.tableName,
+                USER_POOL_ID: this.userPool.userPoolId,
+            },
+            timeout: cdk.Duration.seconds(30),
+        });
+
+        // Grant DynamoDB permissions
+        this.usersTable.grantWriteData(seedTestUserLambda);
+
+        // Grant Cognito permissions
+        seedTestUserLambda.addToRolePolicy(new iam.PolicyStatement({
+            actions: ["cognito-idp:AdminCreateUser", "cognito-idp:AdminSetUserPassword"],
+            resources: [this.userPool.userPoolArn],
+        }));
+        new cr.AwsCustomResource(this, 'TestUserGenerationCustomResource', {
+            onCreate: {
+                service: 'Lambda',
+                action: 'invoke',
+                parameters: {
+                    FunctionName: seedTestUserLambda.functionName,
+                    Payload: JSON.stringify({}),
+                },
+                physicalResourceId: cr.PhysicalResourceId.of('TestUserGenerationInvocation'),
+            },
+            policy: cr.AwsCustomResourcePolicy.fromStatements([
+                new iam.PolicyStatement({
+                    actions: ['lambda:InvokeFunction'],
+                    resources: [seedTestUserLambda.functionArn],
+                }),
+            ]),
+        });
+
 
     }
 }
