@@ -73,6 +73,9 @@ export class ELearningStack extends cdk.Stack {
         this.additionTopic = new sns.Topic(this, "additionTopic");
         this.multiplicationTopic = new sns.Topic(this, "multiplicationTopic");
         this.derivativesTopic = new sns.Topic(this, "derivativesTopic")
+        this.additionEvaluationTopic = new sns.Topic(this, "additionEvaluationTopic");
+        this.multiplicationEvaluationTopic = new sns.Topic(this, "multiplicationEvaluationTopic");
+        this.derivativesEvaluationTopic = new sns.Topic(this, "derivativesEvaluationTopic")
 
         this.additionQueue = new sqs.Queue(this, "additionQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
