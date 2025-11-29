@@ -9,8 +9,7 @@ import {AppComponent} from "../../../app.component";
   selector: 'app-login',
   standalone: true,
   imports: [
-    FormsModule,
-    RouterLink
+    FormsModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'

@@ -202,25 +202,29 @@ export class ELearningStack extends cdk.Stack {
             },
         });
 
-        // Optional: PostConfirmation Lambda to save new users in DynamoDB
-        const postConfirmationLambda = this.createLambda(
-            "SaveUserOnCognitoCreation",
+
+    }
+
+    private setupLambdas(): void {
+        const saveUserLambda = this.createLambda(
+            "SaveUserLambda",
             "lambdas/save_user_on_cognito_creation",
             {
                 USERS_TABLE_NAME: this.usersTable.tableName,
+                ADDITION_TOPIC_ARN: this.additionTopic.topicArn,
+                MULTIPLICATION_TOPIC_ARN: this.multiplicationTopic.topicArn,
+                DERIVATIVE_TOPIC_ARN: this.derivativesTopic.topicArn,
+
             },
         );
 
         // Grant DynamoDB permissions to post-confirmation lambda
-        this.usersTable.grantWriteData(postConfirmationLambda);
+        this.usersTable.grantWriteData(saveUserLambda);
 
         this.userPool.addTrigger(
             cognito.UserPoolOperation.POST_CONFIRMATION,
-            postConfirmationLambda,
+            saveUserLambda,
         );
-    }
-
-    private setupLambdas(): void {
         // Create Lambdas with environment variables
         const listExercisesLambda = this.createLambda(
             "ListExercisesLambda",
@@ -263,8 +267,11 @@ export class ELearningStack extends cdk.Stack {
             {
                 COGNITO_USER_POOL_ID: this.userPool.userPoolId,
                 COGNITO_CLIENT_ID: this.userPoolClient.userPoolClientId,
+                SAVE_USER_LAMBDA_NAME: saveUserLambda.functionName,
             },
         );
+        saveUserLambda.grantInvoke(userSignupLambda);
+
 
         const userLoginLambda = this.createLambda(
             "UserLoginLambda",
@@ -280,8 +287,25 @@ export class ELearningStack extends cdk.Stack {
             {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
+                ADDITION_TOPIC_ARN: this.additionTopic.topicArn,
+                MULTIPLICATION_TOPIC_ARN: this.multiplicationTopic.topicArn,
+                DERIVATIVE_TOPIC_ARN: this.derivativesTopic.topicArn
+
             },
         );
+        this.exercisesTable.grantReadData(dbStreamLambda);
+        dbStreamLambda.addEventSource(
+            new cdk.aws_lambda_event_sources.DynamoEventSource(this.exercisesTable, {
+                startingPosition: lambda.StartingPosition.LATEST,
+                batchSize: 5,
+                bisectBatchOnError: true,
+                retryAttempts: 2,
+            })
+        );
+
+
+
+
 
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
@@ -403,13 +427,16 @@ export class ELearningStack extends cdk.Stack {
         const seedTestUserLambda = new lambda.Function(this, "TestUserGenerationLambda", {
             runtime: lambda.Runtime.PYTHON_3_11,
             handler: "handler.lambda_handler",
-            code: lambda.Code.fromAsset("lambdas/test_user_generator"), // create this folder
+            code: lambda.Code.fromAsset("lambdas/test_user_generator"),
             environment: {
                 USERS_TABLE_NAME: this.usersTable.tableName,
                 USER_POOL_ID: this.userPool.userPoolId,
+                IS_LOCAL: this.isLocal ? "true" : "false",
+                LOCALSTACK_ENDPOINT: "http://host.docker.internal:4566", // or http://localhost:4566
             },
             timeout: cdk.Duration.seconds(30),
         });
+
 
         // Grant DynamoDB permissions
         this.usersTable.grantWriteData(seedTestUserLambda);
@@ -417,7 +444,7 @@ export class ELearningStack extends cdk.Stack {
         // Grant Cognito permissions
         seedTestUserLambda.addToRolePolicy(new iam.PolicyStatement({
             actions: ["cognito-idp:AdminCreateUser", "cognito-idp:AdminSetUserPassword"],
-            resources: [this.userPool.userPoolArn],
+            resources: ["*"],
         }));
         new cr.AwsCustomResource(this, 'TestUserGenerationCustomResource', {
             onCreate: {
