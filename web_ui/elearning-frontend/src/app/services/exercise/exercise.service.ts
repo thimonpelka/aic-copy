@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ExerciseResponseDto } from '../../dto/exerciseResponseDto';
@@ -13,6 +13,12 @@ export class ExerciseService {
   ) { }
 
   public getExercises(): Observable<ExerciseResponseDto> {
-    return this.httpClient.get<ExerciseResponseDto>(`${this.apiUrl}/exercises`);
+    const token = localStorage.getItem("id_token");
+    const headers = new HttpHeaders({
+      'Authorization': token ? token : "",
+    });
+    console.log(token);
+
+    return this.httpClient.get<ExerciseResponseDto>(`${this.apiUrl}/exercises`, { headers });
   }
 }

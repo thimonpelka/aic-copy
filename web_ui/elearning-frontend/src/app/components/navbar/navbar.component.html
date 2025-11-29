@@ -1,1 +1,18 @@
-<p>navbar works!</p>
+
+<body>
+    <div>
+        <span>
+                Elearning Platform
+        </span>
+
+        <span *ngIf=isLoggedIn>
+            <!--TODO add picture or placeholder in case user hasn't uploaded a picture-->
+            picture
+            {{username}}
+        </span>
+        <button *ngIf="!isLoggedIn" [routerLink]="['login']">
+           Login
+        </button>
+    </div>
+</body>
+

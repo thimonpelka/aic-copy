@@ -11,17 +11,17 @@ client = boto3.client("cognito-idp")
 def lambda_handler(event, context):
     try:
         body = json.loads(event.get("body", "{}"))
-        username = body.get("username")
+        email = body.get("email")
         password = body.get("password")
 
-        if not username or not password:
+        if not email or not password:
             return {
                 "statusCode": 400,
                 "headers": {
                     "Access-Control-Allow-Origin": "*",
                     "Access-Control-Allow-Credentials": True,
                 },
-                "body": json.dumps({"error": "username and password are required"})
+                "body": json.dumps({"error": "email and password are required"})
             }
 
         response = client.admin_initiate_auth(
@@ -29,10 +29,21 @@ def lambda_handler(event, context):
             ClientId=COGNITO_CLIENT_ID,
             AuthFlow="ADMIN_USER_PASSWORD_AUTH",
             AuthParameters={
-                "USERNAME": username,
+                "USERNAME": email,
                 "PASSWORD": password
             }
         )
+
+        user = client.admin_get_user(
+            UserPoolId=COGNITO_USER_POOL_ID,
+            Username=email
+            )
+
+        display_username = None
+        for attr in user["UserAttributes"]:
+            if attr["Name"] == "custom:display_username":
+                display_username = attr["Value"]
+                break
 
         return {
             "statusCode": 200,
@@ -43,7 +54,8 @@ def lambda_handler(event, context):
             "body": json.dumps({
                 "id_token": response["AuthenticationResult"]["IdToken"],
                 "access_token": response["AuthenticationResult"]["AccessToken"],
-                "refresh_token": response["AuthenticationResult"]["RefreshToken"]
+                "refresh_token": response["AuthenticationResult"]["RefreshToken"],
+                "username": display_username
             })
         }
 
@@ -54,7 +66,7 @@ def lambda_handler(event, context):
                 "Access-Control-Allow-Origin": "*",
                 "Access-Control-Allow-Credentials": True,
             },
-            "body": json.dumps({"error": "Incorrect username or password"})
+            "body": json.dumps({"error": "Incorrect email or password"})
         }
 
     except client.exceptions.UserNotFoundException:

@@ -1,14 +1,18 @@
 import { Routes } from '@angular/router';
-import { ExercisesListComponent } from './components/exercises-list/exercises-list.component';
-import { OverviewComponent } from './components/overview/overview.component';
-import { StatsPageComponent } from './components/stats-page/stats-page.component';
-import { SolveExercisesComponent } from './components/solve-exercises/solve-exercises.component';
+import { ExercisesListComponent } from './components/exercises/exercises-list/exercises-list.component';
+import {RegistrationComponent} from './components/authentication/registration/registration.component';
+import {LoginComponent} from './components/authentication/login/login.component';
+import {ExercisesSolutionComponent} from './components/exercises/exercises-solution/exercises-solution.component';
+import {StatisticsComponent} from './components/statistics/statistics.component';
+import {HomeComponent} from './components/home/home.component';
 
 export const routes: Routes = [
   { path: 'exercises', component: ExercisesListComponent },
-  { path: 'overview', component: OverviewComponent },
-  { path: 'showStats', component: StatsPageComponent},
-  { path: 'solveExercises', component: SolveExercisesComponent},
+  {path: 'home', component: HomeComponent},
   // Add new paths here...
-  { path: '', redirectTo: 'overview', pathMatch: 'full'},
+  { path: '', redirectTo: 'home', pathMatch: 'full'},
+  { path: 'registration', component: RegistrationComponent },
+  { path: 'login', component: LoginComponent},
+  { path: 'exercises/solution', component: ExercisesSolutionComponent},
+  { path: 'statistics', component: StatisticsComponent}
 ];

@@ -2,7 +2,7 @@ import os
 import random
 import uuid
 import boto3
-from lambdas.return_messages import user_missing_message, successful_creation_message, error_message
+from shared.return_messages import user_missing_message, successful_creation_message, error_message
 
 
 # Get database for database interaction
@@ -54,6 +54,7 @@ def lambda_handler(event, context):
                 'type': EXERCISE_TYPE,
                 'task': generate_task(),
                 'solution_submitted': False,
+                'user_solution': '',
                 'solved': False,
             }
             exercises_table.put_item(Item=item)

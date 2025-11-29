@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { ExerciseDto } from '../../dto/exerciseDto';
-import { ExerciseService } from '../../services/exercise/exercise.service';
+import { ExerciseDto } from '../../../dto/exerciseDto';
+import { ExerciseService } from '../../../services/exercise/exercise.service';
 import { CommonModule } from '@angular/common';
 
 @Component({

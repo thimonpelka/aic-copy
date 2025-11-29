@@ -1,0 +1,9 @@
+body{
+    /*TODO look for better color*/
+    background: cadetblue !important;
+    width: 100%;
+}
+div{
+    display: flex;
+    justify-content: space-between;
+}
