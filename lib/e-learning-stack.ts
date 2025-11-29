@@ -28,10 +28,16 @@ export class ELearningStack extends cdk.Stack {
     private additionTopic: sns.Topic;
     private multiplicationTopic: sns.Topic;
     private derivativesTopic: sns.Topic;
+    private additionEvaluationTopic: sns.Topic;
+    private multiplicationEvaluationTopic: sns.Topic;
+    private derivativesEvaluationTopic: sns.Topic;
 
     private additionQueue: sqs.Queue;
     private multiplicationQueue: sqs.Queue;
     private derivativesQueue: sqs.Queue;
+    private additionEvaluationQueue: sqs.Queue;
+    private multiplicationEvaluationQueue: sqs.Queue;
+    private derivativesEvaluationQueue: sqs.Queue;
 
     private sharedLayer: lambda.LayerVersion;
 
@@ -77,10 +83,22 @@ export class ELearningStack extends cdk.Stack {
         this.derivativesQueue = new sqs.Queue(this, "derivativesQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
         });
+        this.additionEvaluationQueue = new sqs.Queue(this, "additionEvaluationQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+        this.multiplicationEvaluationQueue = new sqs.Queue(this, "multiplicationEvaluationQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+        this.derivativesEvaluationQueue = new sqs.Queue(this, "derivativesEvaluationQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
 
         this.additionTopic.addSubscription(new subscriptions.SqsSubscription(this.additionQueue));
         this.multiplicationTopic.addSubscription(new subscriptions.SqsSubscription(this.multiplicationQueue));
         this.derivativesTopic.addSubscription(new subscriptions.SqsSubscription(this.derivativesQueue));
+        this.additionEvaluationTopic.addSubscription(new subscriptions.SqsSubscription(this.additionEvaluationQueue));
+        this.multiplicationEvaluationTopic.addSubscription(new subscriptions.SqsSubscription(this.multiplicationEvaluationQueue));
+        this.derivativesEvaluationTopic.addSubscription(new subscriptions.SqsSubscription(this.derivativesEvaluationQueue));
 
     }
 
@@ -234,6 +252,17 @@ export class ELearningStack extends cdk.Stack {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
             },
         );
+        
+        const evaluationCoordinatorLambda = this.createLambda(
+            "evaluationCoordinatorLambda",
+            "lambdas/evaluation_coordinator",
+            {
+                ADDITION_TOPIC: this.additionEvaluationTopic.topicArn,
+                MULTIPLICATION_TOPIC: this.multiplicationEvaluationTopic.topicArn,
+                DERIVATIVES_TOPICE: this.derivativesEvaluationTopic.topicArn,
+            }
+        )
+
 
         const generateAdditionLambda = this.createLambda(
             "GenerateAdditionLambda",
@@ -323,6 +352,7 @@ export class ELearningStack extends cdk.Stack {
 
         // Add resources
         const exercises = api.root.addResource("exercises");
+        const submitExercise = api.root.addResource("submitExercise");
         const generateAddition = api.root.addResource("generate_addition");
         const generateMultiplication = api.root.addResource("generate_multiplication");
         const generateDerivative = api.root.addResource("generate_derivative");
@@ -343,6 +373,15 @@ export class ELearningStack extends cdk.Stack {
         exercises.addMethod(
             "GET",
             new apigateway.LambdaIntegration(listExercisesLambda),
+            {
+                authorizer: authorizer,
+                authorizationType: apigateway.AuthorizationType.COGNITO,
+            }
+        );
+
+        submitExercise.addMethod(
+            "POST",
+            new apigateway.LambdaIntegration(evaluationCoordinatorLambda),
             {
                 authorizer: authorizer,
                 authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -404,6 +443,14 @@ export class ELearningStack extends cdk.Stack {
 
         this.derivativesQueue.grantConsumeMessages(generateDerivativeLambda)
         generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesQueue))
+        
+        this.additionEvaluationQueue.grantConsumeMessages(generateAdditionLambda)
+        generateAdditionLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.additionEvaluationQueue))
 
+        this.multiplicationEvaluationQueue.grantConsumeMessages(generateMultiplicationLambda)
+        generateMultiplicationLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.multiplicationEvaluationQueue))
+
+        this.derivativesEvaluationQueue.grantConsumeMessages(generateDerivativeLambda)
+        generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesEvaluationQueue))
     }
 }
