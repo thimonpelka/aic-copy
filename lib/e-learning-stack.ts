@@ -256,10 +256,7 @@ export class ELearningStack extends cdk.Stack {
             cognito.UserPoolOperation.POST_CONFIRMATION,
             saveUserLambda,
         );
-    }
-
-    private setupLambdas(): void {
-        // Create Lambdas with environment variables
+        
         const listExercisesLambda = this.createLambda(
             "ListExercisesLambda",
             "lambdas/list_exercises",

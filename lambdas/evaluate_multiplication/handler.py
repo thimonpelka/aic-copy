@@ -45,6 +45,7 @@ def lambda_handler(event, context):
 
             # update the items entries
             exerciseEntry["user_solution"] = userSolution
+            exerciseEntry["solution_submitted"] = True
             exerciseEntry["solved"] = evaluation
 
             # update the item in the database (simple overwrite)
