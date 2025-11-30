@@ -1,3 +1,4 @@
+import json
 import random
 import os
 import uuid
@@ -36,8 +37,16 @@ def generate_task():
 def lambda_handler(event, context):
     print("Received Request. Handling now...")
     try:
-        params = event.get("queryStringParameters") or {}
+        record = event['Records'][0]
+        body = record["body"]
+        if isinstance(body, str):
+            body = json.loads(body)  # parse SQS wrapper
 
+        sns_message = body["Message"]
+        if isinstance(sns_message, str):
+            sns_message = json.loads(sns_message)  # parse the original payload
+
+        params = sns_message.get("queryStringParameters") or {}
         user = params.get("user")
         if not user or not user.strip():
             return user_missing_message()

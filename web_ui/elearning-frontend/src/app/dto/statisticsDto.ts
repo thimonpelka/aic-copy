@@ -3,16 +3,16 @@ import {ExerciseResponseDto} from './exerciseResponseDto';
 export class StatisticsDto {
   userId: string;
   exercises: ExerciseResponseDto;
-  correct: Map<string, number>;
+  actualSolution: Map<string, string>;
 
 
   constructor(
     userId: string,
     exercises: ExerciseResponseDto,
-    correct: Map<string, number>
+    actualSolution: Map<string, string> // <taskId,solution>
   ) {
     this.userId = userId;
     this.exercises = exercises;
-    this.correct = correct;
+    this.actualSolution = actualSolution;
   }
 }

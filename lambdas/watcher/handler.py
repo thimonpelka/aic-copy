@@ -1,6 +1,6 @@
 import os
+
 import boto3
-from lambdas.return_messages import user_missing_message, successful_creation_message, error_message
 import json
 import logging
 from botocore.exceptions import ClientError
@@ -37,8 +37,9 @@ def query_number_of_unfinished_per_given_type_tasks( type_, user_id):
     """
     try:
         response = exercises_table.query(
-            KeyConditionExpression=Key("user_id").eq(user_id) & Key("type").eq(type_),
-            FilterExpression=Attr("completed").eq(False)
+            KeyConditionExpression=Key("userId").eq(user_id),
+            FilterExpression=Attr("type").eq(type_) & Attr("solved").eq(False)
+
         )
         items_count = len(response.get("Items", []))
 
@@ -57,21 +58,25 @@ def query_number_of_unfinished_per_given_type_tasks( type_, user_id):
 
 
 
-def dynamodb_lambda_handler(event, context):
+def lambda_handler(event, context):
+    responses = []
+
     for record in event['Records']:
         print("Stream record:", json.dumps(record, indent=2))
 
-        if record['eventName'] == 'UPDATE':
+        if record['eventName'] in ('INSERT', 'MODIFY'):
             new_image = record['dynamodb']['NewImage']
             type_ = new_image['type']['S']
-            user_id = new_image['user_id']['S']
+            user_id = new_image['userId']['S']
 
             unfinished_count = query_number_of_unfinished_per_given_type_tasks(type_, user_id)
 
             if unfinished_count:
-                publish_task_request(user_id, 5 ,type_)
+                response = publish_task_request(user_id, 5, type_)
+                responses.append(response)
 
-    return f"Successfully processed {len(event['Records'])} records."
+    return f"Successfully processed {len(event['Records'])} records. Responses: {responses}"
+
 
 
 
@@ -79,11 +84,14 @@ def dynamodb_lambda_handler(event, context):
 def publish_task_request(user_id: str, count: int, task_type: str):
     topic_arn = TOPICS[task_type]
     payload = {
-        "user_id": user_id,
-        "count": count
+        "queryStringParameters": {
+            "user": user_id,
+            "count": count
+        }
     }
     response = sns.publish(
         TopicArn=topic_arn,
         Message=json.dumps(payload)
     )
     print("SNS publish response:", response)
+    return f"Published to {task_type} topic: {response}"

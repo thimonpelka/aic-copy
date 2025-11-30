@@ -10,6 +10,8 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as cr from 'aws-cdk-lib/custom-resources';
 
 
 interface ELearningStackProps extends cdk.StackProps {
@@ -41,7 +43,7 @@ export class ELearningStack extends cdk.Stack {
 
     private sharedLayer: lambda.LayerVersion;
 
-    
+
 
 
     constructor(scope: Construct, id: string, props?: ELearningStackProps) {
@@ -56,14 +58,17 @@ export class ELearningStack extends cdk.Stack {
         this.isLocal = props?.isLocal || false;
         // Generate a simple, valid bucket name
         this.bucketName = props?.bucketName || "elearning-webui-bucket";
+        if (this.isLocal) {
+            console.log("Running against LocalStack");
+        } else {
+            console.log("Running against real AWS");
+        }
 
         this.setupSNS_SQS();
         this.setupDynamoDB();
         this.setupCognito();
         this.setupLambdas();
         this.setupWebUI();
-
-        
     }
 
     /**
@@ -213,7 +218,7 @@ export class ELearningStack extends cdk.Stack {
                 requireSymbols: false,
             },
             customAttributes: {
-                display_username: new cognito.StringAttribute({ mutable: true })
+                display_username: new cognito.StringAttribute({mutable: true})
             }
         });
 
@@ -228,21 +233,28 @@ export class ELearningStack extends cdk.Stack {
             },
         });
 
-        // Optional: PostConfirmation Lambda to save new users in DynamoDB
-        const postConfirmationLambda = this.createLambda(
-            "SaveUserOnCognitoCreation",
+
+    }
+
+    private setupLambdas(): void {
+        const saveUserLambda = this.createLambda(
+            "SaveUserLambda",
             "lambdas/save_user_on_cognito_creation",
             {
                 USERS_TABLE_NAME: this.usersTable.tableName,
+                ADDITION_TOPIC_ARN: this.additionTopic.topicArn,
+                MULTIPLICATION_TOPIC_ARN: this.multiplicationTopic.topicArn,
+                DERIVATIVE_TOPIC_ARN: this.derivativesTopic.topicArn,
+
             },
         );
 
         // Grant DynamoDB permissions to post-confirmation lambda
-        this.usersTable.grantWriteData(postConfirmationLambda);
+        this.usersTable.grantWriteData(saveUserLambda);
 
         this.userPool.addTrigger(
             cognito.UserPoolOperation.POST_CONFIRMATION,
-            postConfirmationLambda,
+            saveUserLambda,
         );
     }
 
@@ -255,7 +267,7 @@ export class ELearningStack extends cdk.Stack {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
             },
         );
-        
+
         const evaluationCoordinatorLambda = this.createLambda(
             "evaluationCoordinatorLambda",
             "lambdas/evaluation_coordinator",
@@ -300,8 +312,11 @@ export class ELearningStack extends cdk.Stack {
             {
                 COGNITO_USER_POOL_ID: this.userPool.userPoolId,
                 COGNITO_CLIENT_ID: this.userPoolClient.userPoolClientId,
+                SAVE_USER_LAMBDA_NAME: saveUserLambda.functionName,
             },
         );
+        saveUserLambda.grantInvoke(userSignupLambda);
+
 
         const userLoginLambda = this.createLambda(
             "UserLoginLambda",
@@ -317,8 +332,25 @@ export class ELearningStack extends cdk.Stack {
             {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
                 USERS_TABLE_NAME: this.usersTable.tableName,
+                ADDITION_TOPIC_ARN: this.additionTopic.topicArn,
+                MULTIPLICATION_TOPIC_ARN: this.multiplicationTopic.topicArn,
+                DERIVATIVE_TOPIC_ARN: this.derivativesTopic.topicArn
+
             },
         );
+        this.exercisesTable.grantReadData(dbStreamLambda);
+        dbStreamLambda.addEventSource(
+            new cdk.aws_lambda_event_sources.DynamoEventSource(this.exercisesTable, {
+                startingPosition: lambda.StartingPosition.LATEST,
+                batchSize: 5,
+                bisectBatchOnError: true,
+                retryAttempts: 2,
+            })
+        );
+
+
+
+
 
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
@@ -365,11 +397,11 @@ export class ELearningStack extends cdk.Stack {
 
         // Commented out Cognito authorizer as in original Python code
         const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
-          this,
-          'CognitoAuthorizer',
-          {
-            cognitoUserPools: [this.userPool],
-          }
+            this,
+            'CognitoAuthorizer',
+            {
+                cognitoUserPools: [this.userPool],
+            }
         );
 
         // Add methods
@@ -446,7 +478,7 @@ export class ELearningStack extends cdk.Stack {
 
         this.derivativesQueue.grantConsumeMessages(generateDerivativeLambda)
         generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesQueue))
-        
+
         this.additionEvaluationQueue.grantConsumeMessages(generateAdditionLambda)
         generateAdditionLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.additionEvaluationQueue))
 
@@ -455,5 +487,47 @@ export class ELearningStack extends cdk.Stack {
 
         this.derivativesEvaluationQueue.grantConsumeMessages(generateDerivativeLambda)
         generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesEvaluationQueue))
+
+        const seedTestUserLambda = new lambda.Function(this, "TestUserGenerationLambda", {
+            runtime: lambda.Runtime.PYTHON_3_11,
+            handler: "handler.lambda_handler",
+            code: lambda.Code.fromAsset("lambdas/test_user_generator"),
+            environment: {
+                USERS_TABLE_NAME: this.usersTable.tableName,
+                USER_POOL_ID: this.userPool.userPoolId,
+                IS_LOCAL: this.isLocal ? "true" : "false",
+                LOCALSTACK_ENDPOINT: "http://host.docker.internal:4566", // or http://localhost:4566
+            },
+            timeout: cdk.Duration.seconds(30),
+        });
+
+
+        // Grant DynamoDB permissions
+        this.usersTable.grantWriteData(seedTestUserLambda);
+
+        // Grant Cognito permissions
+        seedTestUserLambda.addToRolePolicy(new iam.PolicyStatement({
+            actions: ["cognito-idp:AdminCreateUser", "cognito-idp:AdminSetUserPassword"],
+            resources: ["*"],
+        }));
+        new cr.AwsCustomResource(this, 'TestUserGenerationCustomResource', {
+            onCreate: {
+                service: 'Lambda',
+                action: 'invoke',
+                parameters: {
+                    FunctionName: seedTestUserLambda.functionName,
+                    Payload: JSON.stringify({}),
+                },
+                physicalResourceId: cr.PhysicalResourceId.of('TestUserGenerationInvocation'),
+            },
+            policy: cr.AwsCustomResourcePolicy.fromStatements([
+                new iam.PolicyStatement({
+                    actions: ['lambda:InvokeFunction'],
+                    resources: [seedTestUserLambda.functionArn],
+                }),
+            ]),
+        });
+
+
     }
 }
