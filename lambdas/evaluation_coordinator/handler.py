@@ -6,7 +6,7 @@ from shared.return_messages import error_message, success_message
 
 sns = boto3.client("sns")
 
-def handler(event, context):
+def lambda_handler(event, context):
     print("Received Request. Handling now...")
     body = json.loads(event.get("body", {}))
 
@@ -36,4 +36,4 @@ def handler(event, context):
         case _:
             return error_message()
     
-    return success_message
+    return success_message()

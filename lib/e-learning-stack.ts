@@ -303,6 +303,33 @@ export class ELearningStack extends cdk.Stack {
             },
         );
 
+        const evaluateAdditionLambda = this.createLambda(
+            "EvaluateAdditionLambda",
+            "lambdas/evaluate_addition",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            }
+        )
+
+        const evaluateMultiplicationLambda = this.createLambda(
+            "EvaluateMultiplicationLambda",
+            "lambdas/evaluate_multiplication",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            }
+        )
+
+        const evaluateDerivativeLambda = this.createLambda(
+            "EvaluateDerivativeLambda",
+            "lambdas/evaluate_derivative",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            }
+        )
+
         const userSignupLambda = this.createLambda(
             "UserSignupLambda",
             "lambdas/user_signup",
@@ -385,9 +412,6 @@ export class ELearningStack extends cdk.Stack {
         // Add resources
         const exercises = api.root.addResource("exercises");
         const submitExercise = api.root.addResource("submitExercise");
-        const generateAddition = api.root.addResource("generate_addition");
-        const generateMultiplication = api.root.addResource("generate_multiplication");
-        const generateDerivative = api.root.addResource("generate_derivative");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
@@ -420,39 +444,6 @@ export class ELearningStack extends cdk.Stack {
             }
         );
 
-        generateAddition.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateAdditionLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
-        );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
-
-        generateMultiplication.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateMultiplicationLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
-        );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
-
-        generateDerivative.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateDerivativeLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
-        );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
-
         signup.addMethod(
             "POST",
             new apigateway.LambdaIntegration(userSignupLambda),
@@ -476,14 +467,14 @@ export class ELearningStack extends cdk.Stack {
         this.derivativesQueue.grantConsumeMessages(generateDerivativeLambda)
         generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesQueue))
 
-        this.additionEvaluationQueue.grantConsumeMessages(generateAdditionLambda)
-        generateAdditionLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.additionEvaluationQueue))
+        this.additionEvaluationQueue.grantConsumeMessages(evaluateAdditionLambda)
+        evaluateAdditionLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.additionEvaluationQueue))
 
-        this.multiplicationEvaluationQueue.grantConsumeMessages(generateMultiplicationLambda)
-        generateMultiplicationLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.multiplicationEvaluationQueue))
+        this.multiplicationEvaluationQueue.grantConsumeMessages(evaluateMultiplicationLambda)
+        evaluateMultiplicationLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.multiplicationEvaluationQueue))
 
-        this.derivativesEvaluationQueue.grantConsumeMessages(generateDerivativeLambda)
-        generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesEvaluationQueue))
+        this.derivativesEvaluationQueue.grantConsumeMessages(evaluateDerivativeLambda)
+        evaluateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesEvaluationQueue))
 
         const seedTestUserLambda = new lambda.Function(this, "TestUserGenerationLambda", {
             runtime: lambda.Runtime.PYTHON_3_11,

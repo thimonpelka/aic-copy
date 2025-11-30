@@ -46,22 +46,47 @@ export class ExercisesSolutionComponent {
 
   submitSolution(type: string) {
     let answer: string;
+    let exerciseList: ExerciseDto[];
 
     switch (type) {
       case "addition":
         answer = this.answerAddition;
+        exerciseList = this.unsolvedAddition;
+        this.answerAddition = "";
         break;
       case "multiplication":
         answer = this.answerMultiplication;
+        exerciseList = this.unsolvedMultiplication;
+        this.answerMultiplication = "";
         break;
       case "derivative":
         answer = this.answerDerivative;
+        exerciseList = this.unsolvedMultiplication;
+        this.answerDerivative = "";
         break;
       default:
         return;
     }
 
-    // ToDo: add call to exercise service which andles submission! / SubmissionDTO
+    const exercise = exerciseList[0];
 
+    const payload = {
+      exerciseType: type,
+      userId: exercise.userId,
+      exerciseId: exercise.exerciseId,
+      userSolution: answer,
+    }
+
+    this.exerciseService.submitExercise(payload).subscribe(
+      {
+        next: () => {
+          console.log("Solution submitted!");
+          exerciseList.shift();
+        },
+        error: (err) => {
+          console.error("Error submitting exercise", err);
+        }
+      }
+    )
   }
 }
