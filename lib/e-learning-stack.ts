@@ -225,6 +225,16 @@ export class ELearningStack extends cdk.Stack {
             cognito.UserPoolOperation.POST_CONFIRMATION,
             saveUserLambda,
         );
+        const getStatisticsLambda = this.createLambda(
+            "GetStatisticsLambda",
+            "lambdas/statistics",
+            {
+                ANSWERS_TABLE_NAME: this.exercisesTable.tableName,
+            },
+        );
+
+        // Grant read permissions on the table
+        this.exercisesTable.grantReadData(getStatisticsLambda);
         // Create Lambdas with environment variables
         const listExercisesLambda = this.createLambda(
             "ListExercisesLambda",
@@ -342,6 +352,7 @@ export class ELearningStack extends cdk.Stack {
 
         // Add resources
         const exercises = api.root.addResource("exercises");
+        const statisticsResource = api.root.addResource("statistics");
         const generateAddition = api.root.addResource("generate_addition");
         const generateMultiplication = api.root.addResource("generate_multiplication");
         const generateDerivative = api.root.addResource("generate_derivative");
@@ -367,6 +378,10 @@ export class ELearningStack extends cdk.Stack {
                 authorizationType: apigateway.AuthorizationType.COGNITO,
             }
         );
+        statisticsResource.addMethod("GET", new apigateway.LambdaIntegration(getStatisticsLambda), {
+            authorizer: authorizer,
+            authorizationType: apigateway.AuthorizationType.COGNITO,
+        });
 
         generateAddition.addMethod(
             "POST",
