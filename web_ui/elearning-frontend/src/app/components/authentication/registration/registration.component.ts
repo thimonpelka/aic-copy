@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import {Component} from '@angular/core';
 import {FormsModule, NgForm} from '@angular/forms';
 import {RegistrationDto} from '../../../dto/registrationDto';
 import {AuthenticationService} from '../../../services/exercise/authentication.service';
 import {Router} from '@angular/router';
+
 @Component({
   selector: 'app-registration',
   standalone: true,
@@ -16,23 +17,26 @@ export class RegistrationComponent {
   constructor(
     private authenticationService: AuthenticationService,
     private router: Router,
-  ){
+  ) {
   }
 
+  MAX_SIZE = 1024 * 1024;
   firstName = '';
   lastName = '';
   email = '';
   password = '';
   confirmPassword = '';
+  selectedFile?: File;
   showPassword = false;
 
 
-  submitRegistration(){
-    if(this.ValidatePassword()){
+  submitRegistration() {
+    if (this.ValidatePassword()) {
       const username = this.firstName + " " + this.lastName;
       const registrationDto = new RegistrationDto(username, this.password, this.email);
       this.authenticationService.register(registrationDto).subscribe({
         next: (response) => {
+          this.upload(response.username);
           console.log("Username:", response.username);
           console.log("message:", response.message);
           this.router.navigate(['login']);
@@ -43,14 +47,44 @@ export class RegistrationComponent {
           console.error("Error body:", err.error);
         }
       });
-    }
-    else {
+    } else {
       //error notification + reset password field?
     }
   }
 
-  ValidatePassword(): boolean{
+  ValidatePassword(): boolean {
     return this.password === this.confirmPassword;
   }
 
+  upload(name: string) {
+    if (this.selectedFile) {
+      this.authenticationService.getImageUploadURL(name).subscribe((url)=>{
+        if(this.selectedFile) {
+          console.log(url)
+          this.authenticationService.uploadImage(url, this.selectedFile).subscribe({
+            next: () => console.log("Upload successful!"),
+            error: err => console.error("Upload failed", err)
+          });
+        }
+      })
+    }
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if(!file){
+      return
+    }
+      if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          return;
+      }
+
+      if (file.size > this.MAX_SIZE) {
+          alert('File is too large. Maximum size is 1 MB.');
+          return;
+      }
+
+      this.selectedFile = file;
+  }
 }

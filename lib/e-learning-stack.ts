@@ -1,5 +1,5 @@
 import * as cdk from "aws-cdk-lib";
-import {Construct} from "constructs";
+import { Construct } from "constructs";
 import * as sqs from "aws-cdk-lib/aws-sqs";
 import * as acm from "aws-cdk-lib/aws-certificatemanager"
 import * as sns from "aws-cdk-lib/aws-sns";
@@ -10,6 +10,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import {RemovalPolicy} from "aws-cdk-lib";
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as cr from 'aws-cdk-lib/custom-resources';
 
@@ -41,11 +42,6 @@ export class ELearningStack extends cdk.Stack {
         this.isLocal = props?.isLocal || false;
         // Generate a simple, valid bucket name
         this.bucketName = props?.bucketName || "elearning-webui-bucket";
-        if (this.isLocal) {
-            console.log("Running against LocalStack");
-        } else {
-            console.log("Running against real AWS");
-        }
 
         this.setupSNS_SQS();
         this.setupDynamoDB();
@@ -187,7 +183,7 @@ export class ELearningStack extends cdk.Stack {
                 requireSymbols: false,
             },
             customAttributes: {
-                display_username: new cognito.StringAttribute({mutable: true})
+                display_username: new cognito.StringAttribute({ mutable: true })
             }
         });
 
@@ -317,6 +313,20 @@ export class ELearningStack extends cdk.Stack {
 
 
 
+        const imageBucket = new s3.Bucket(this, "ImageBucket", {
+            bucketName: "image-bucket",
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+            autoDeleteObjects: true,
+        });
+
+        const imageLambda = this.createLambda(
+            "ImageLambda",
+            "lambdas/image",
+            {
+                IMAGE_BUCKET: imageBucket.bucketName,
+            }
+        )
+
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
 
@@ -359,6 +369,7 @@ export class ELearningStack extends cdk.Stack {
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
+        const image = api.root.addResource("image");
 
         // Commented out Cognito authorizer as in original Python code
         const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
@@ -422,6 +433,9 @@ export class ELearningStack extends cdk.Stack {
         );
 
         login.addMethod("POST", new apigateway.LambdaIntegration(userLoginLambda));
+
+        image.addMethod("POST", new apigateway.LambdaIntegration(imageLambda));
+        image.addMethod("GET", new apigateway.LambdaIntegration(imageLambda))
 
         // Map API to custom domain
         domainName.addBasePathMapping(api);
