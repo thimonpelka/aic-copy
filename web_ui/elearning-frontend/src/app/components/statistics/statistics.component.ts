@@ -2,7 +2,8 @@ import {Component, OnInit} from '@angular/core';
 import {ExerciseDto} from '../../dto/exerciseDto';
 import {StatisticsDto} from '../../dto/statisticsDto';
 import {StatisticsService} from '../../services/exercise/statistics.service';
-import {NgForOf, NgIf, TitleCasePipe} from '@angular/common';
+import {DecimalPipe, NgForOf, NgIf, TitleCasePipe} from '@angular/common';
+import {ExerciseStatisticsDto} from '../../dto/exerciseStatisticsDto';
 interface AggregatedStats {
   type: string;
   total: number;
@@ -15,14 +16,15 @@ interface AggregatedStats {
   imports: [
     TitleCasePipe,
     NgForOf,
-    NgIf
+    NgIf,
+    DecimalPipe
   ],
   templateUrl: './statistics.component.html',
   styleUrl: './statistics.component.css'
 })
 export class StatisticsComponent implements OnInit {
 
-  stats: AggregatedStats[] = [];
+  stats: ExerciseStatisticsDto[] = [];
 
   constructor(private statsService: StatisticsService) {}
 
@@ -33,7 +35,7 @@ export class StatisticsComponent implements OnInit {
   loadStats() {
     this.statsService.getStatistics().subscribe({
       next: (statisticsDto: StatisticsDto) => {
-        this.stats = this.aggregate(statisticsDto.exercises.exercises);
+        this.stats = statisticsDto.statistics;
       },
       error: err => console.error("Stats fetch failed:", err)
     });
