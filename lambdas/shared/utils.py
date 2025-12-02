@@ -38,4 +38,4 @@ def evaluateExercise(task: str,
         userSolution = sympify(userSolution)
     else:
         solution = safeEval(task)
-    return solution == userSolution
+    return str(solution) == userSolution

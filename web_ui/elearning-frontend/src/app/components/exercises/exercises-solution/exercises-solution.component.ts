@@ -61,7 +61,7 @@ export class ExercisesSolutionComponent {
         break;
       case "derivative":
         answer = this.answerDerivative;
-        exerciseList = this.unsolvedMultiplication;
+        exerciseList = this.unsolvedDerivative;
         this.answerDerivative = "";
         break;
       default:

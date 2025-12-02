@@ -33,7 +33,7 @@ def success_message():
             'Access-Control-Allow-Origin': '*',
             # 'Access-Control-Allow-Credentials': True,
         },
-        'body': 'OK'
+        'body': json.dumps({'message': 'OK'})
     }
 
 def error_message():
@@ -44,5 +44,5 @@ def error_message():
             'Access-Control-Allow-Origin': '*',
             # 'Access-Control-Allow-Credentials': True,
         },
-        'body': 'Internal Server Error'
+        'body': json.dumps({'message': 'Internal Server Error'})
     }

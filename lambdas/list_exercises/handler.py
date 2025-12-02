@@ -53,6 +53,7 @@ def lambda_handler(event, context):
             if (item['userId'] == user_sub):
                 exercises.append({
                     'userId': item['userId'],
+                    'exerciseId': item.get('exerciseId'),
                     'type': item.get('type'),
                     'task': item.get('task'),
                     'solution_submitted': bool(item.get('solution_submitted')),

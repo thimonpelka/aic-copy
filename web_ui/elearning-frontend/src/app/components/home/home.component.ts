@@ -18,4 +18,8 @@ export class HomeComponent {
   goToStatistics() {
     this.router.navigate(['/statistics']);
   }
+
+  goToSolveExercises() {
+    this.router.navigate(['/exercises/solution']);
+  }
 }
