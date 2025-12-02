@@ -3,6 +3,7 @@ export class RegistrationDto {
   password:string
   email:string
 
+
   constructor(
     username:string,
     password:string,

@@ -1,16 +1,13 @@
 import {Component} from '@angular/core';
-import {NgIf, NgOptimizedImage} from "@angular/common";
+import {NgIf} from "@angular/common";
 import {RouterLink} from "@angular/router";
-import {AuthenticationService} from '../../services/exercise/authentication.service';
-
 
 @Component({
     selector: 'app-navbar',
     standalone: true,
     imports: [
         NgIf,
-        RouterLink,
-        NgOptimizedImage
+        RouterLink
     ],
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.css'
@@ -18,10 +15,7 @@ import {AuthenticationService} from '../../services/exercise/authentication.serv
 export class NavbarComponent {
     isLoggedIn = false;
     username = "";
-    profileImage='';
 
-    constructor(private authenticationService: AuthenticationService,) {
-    }
     ngOnInit() {
         this.checkLogin()
     }
@@ -31,15 +25,10 @@ export class NavbarComponent {
         const token = localStorage.getItem('id_token');
         console.log("checklogin: username - " + username + ", token - " + token);
         if (token && username) {
-            this.authenticationService.getImageDownloadURL(username).subscribe(url=>{
-              console.log(url);
-              this.profileImage = url;
-            })
             this.isLoggedIn = true;
             this.username = username;
         } else {
             this.isLoggedIn = false;
-            this.profileImage = '';
         }
     }
 

@@ -4,14 +4,12 @@ import {LoginDto} from '../../../dto/loginDto';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from "@angular/router";
 import {AppComponent} from "../../../app.component";
-import {NgOptimizedImage} from '@angular/common';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
-    FormsModule,
-    NgOptimizedImage
+    FormsModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
@@ -32,6 +30,7 @@ export class LoginComponent {
   login() {
     console.log("email: " + this.email + ", password: " + this.password);
     const loginDto = new LoginDto(this.email, this.password);
+    this.app.refreshNavbar();
     this.authenticationService.login(loginDto).subscribe({
       next: (response) => {
         localStorage.setItem("id_token", response.id_token);

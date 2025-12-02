@@ -6,38 +6,32 @@
     <form>
       <div>
         <label>
-          First Name*
+          First Name
         </label>
         <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName" name="firstname">
       </div>
       <div>
         <label>
-          Last Name*
+          Last Name
         </label>
         <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName" name="lastname">
       </div>
       <div>
         <label>
-          Email*
+          Email
         </label>
         <input type="email" required [(ngModel)]="email" name="email">
       </div>
       <div>
         <label>
-          Profile Picture
-        </label>
-        <input type="file" (change)="onFileSelected($event)" name="profile picture">
-      </div>
-      <div>
-        <label>
-          Password*
+          Password
         </label>
         <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password" name="password">
 
       </div>
       <div>
         <label>
-          Confirm Password*
+          Confirm Password
         </label>
         <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword" name="confirmPassword">
       </div>

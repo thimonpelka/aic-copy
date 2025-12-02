@@ -1,6 +1,6 @@
 import {Inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {map, Observable} from 'rxjs';
+import {Observable} from 'rxjs';
 import {RegistrationResponseDto} from '../../dto/registrationResponseDto';
 import {RegistrationDto} from '../../dto/registrationDto';
 import {LoginDto} from '../../dto/loginDto';
@@ -13,41 +13,13 @@ export class AuthenticationService {
   constructor(
     @Inject('API_URL') private apiUrl: string,
     private httpClient: HttpClient,
-  ) {
-  }
+  ) { }
 
-  public register(registrationDto: RegistrationDto): Observable<RegistrationResponseDto> {
+  public register(registrationDto: RegistrationDto): Observable<RegistrationResponseDto>{
     return this.httpClient.post<RegistrationResponseDto>(`${this.apiUrl}/auth/signup`, registrationDto);
   }
 
-  public login(loginDto: LoginDto): Observable<LoginResponseDto> {
+  public login(loginDto: LoginDto): Observable<LoginResponseDto>{
     return this.httpClient.post<LoginResponseDto>(`${this.apiUrl}/auth/login`, loginDto);
-  }
-
-  public getImageUploadURL(name: string): Observable<string> {
-    const key = name + "/profile.png";
-    const body = {
-      key: key,
-      contentType: "image/png"
-    }
-    return this.httpClient.post<{ url: string }>(`${this.apiUrl}/image`, body).pipe(
-      map(res => res.url)
-    )
-  }
-
-  public uploadImage(url: string, file: File): Observable<void> {
-    return this.httpClient.put<void>(url, file, {
-      headers: {'Content-Type': file.type},
-      responseType: 'text' as 'json'
-    });
-  }
-
-  public getImageDownloadURL(name: string): Observable<string> {
-    const key = name + "/profile.png";
-    return this.httpClient.get<{ url: string }>(`${this.apiUrl}/image`, {
-      params: {key}
-    }).pipe(
-      map(res => res.url)
-    )
   }
 }

@@ -10,9 +10,9 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
-import {RemovalPolicy} from "aws-cdk-lib";
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as cr from 'aws-cdk-lib/custom-resources';
+
 
 interface ELearningStackProps extends cdk.StackProps {
     isLocal?: boolean;
@@ -58,6 +58,11 @@ export class ELearningStack extends cdk.Stack {
         this.isLocal = props?.isLocal || false;
         // Generate a simple, valid bucket name
         this.bucketName = props?.bucketName || "elearning-webui-bucket";
+        if (this.isLocal) {
+            console.log("Running against LocalStack");
+        } else {
+            console.log("Running against real AWS");
+        }
 
         this.setupSNS_SQS();
         this.setupDynamoDB();
@@ -73,6 +78,9 @@ export class ELearningStack extends cdk.Stack {
         this.additionTopic = new sns.Topic(this, "additionTopic");
         this.multiplicationTopic = new sns.Topic(this, "multiplicationTopic");
         this.derivativesTopic = new sns.Topic(this, "derivativesTopic")
+        this.additionEvaluationTopic = new sns.Topic(this, "additionEvaluationTopic");
+        this.multiplicationEvaluationTopic = new sns.Topic(this, "multiplicationEvaluationTopic");
+        this.derivativesEvaluationTopic = new sns.Topic(this, "derivativesEvaluationTopic")
 
         this.additionQueue = new sqs.Queue(this, "additionQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
@@ -210,7 +218,7 @@ export class ELearningStack extends cdk.Stack {
                 requireSymbols: false,
             },
             customAttributes: {
-                display_username: new cognito.StringAttribute({ mutable: true })
+                display_username: new cognito.StringAttribute({mutable: true})
             }
         });
 
@@ -248,17 +256,7 @@ export class ELearningStack extends cdk.Stack {
             cognito.UserPoolOperation.POST_CONFIRMATION,
             saveUserLambda,
         );
-        const getStatisticsLambda = this.createLambda(
-            "GetStatisticsLambda",
-            "lambdas/statistics",
-            {
-                ANSWERS_TABLE_NAME: this.exercisesTable.tableName,
-            },
-        );
-
-        // Grant read permissions on the table
-        this.exercisesTable.grantReadData(getStatisticsLambda);
-        // Create Lambdas with environment variables
+        
         const listExercisesLambda = this.createLambda(
             "ListExercisesLambda",
             "lambdas/list_exercises",
@@ -378,20 +376,6 @@ export class ELearningStack extends cdk.Stack {
 
 
 
-        const imageBucket = new s3.Bucket(this, "ImageBucket", {
-            bucketName: "image-bucket",
-            removalPolicy: cdk.RemovalPolicy.DESTROY,
-            autoDeleteObjects: true,
-        });
-
-        const imageLambda = this.createLambda(
-            "ImageLambda",
-            "lambdas/image",
-            {
-                IMAGE_BUCKET: imageBucket.bucketName,
-            }
-        )
-
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
 
@@ -428,11 +412,9 @@ export class ELearningStack extends cdk.Stack {
         // Add resources
         const exercises = api.root.addResource("exercises");
         const submitExercise = api.root.addResource("submitExercise");
-        const statisticsResource = api.root.addResource("statistics");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
-        const image = api.root.addResource("image");
 
         // Commented out Cognito authorizer as in original Python code
         const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
@@ -452,10 +434,6 @@ export class ELearningStack extends cdk.Stack {
                 authorizationType: apigateway.AuthorizationType.COGNITO,
             }
         );
-        statisticsResource.addMethod("GET", new apigateway.LambdaIntegration(getStatisticsLambda), {
-            authorizer: authorizer,
-            authorizationType: apigateway.AuthorizationType.COGNITO,
-        });
 
         submitExercise.addMethod(
             "POST",
@@ -472,9 +450,6 @@ export class ELearningStack extends cdk.Stack {
         );
 
         login.addMethod("POST", new apigateway.LambdaIntegration(userLoginLambda));
-
-        image.addMethod("POST", new apigateway.LambdaIntegration(imageLambda));
-        image.addMethod("GET", new apigateway.LambdaIntegration(imageLambda))
 
         // Map API to custom domain
         domainName.addBasePathMapping(api);
