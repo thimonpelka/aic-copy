@@ -22,8 +22,9 @@
     👁 Toggle Password
   </button>
 
-  <button type="submit" (click)="login()" class="login-btn">
-    Login
+  <button type="submit" (click)="login()" class="login-btn" [disabled]="isLoading">
+    <span *ngIf="!isLoading">Login</span>
+    <span *ngIf="isLoading" class="spinner"></span>
   </button>
 
   <button (click)="goToRegistration()" class="register-btn">

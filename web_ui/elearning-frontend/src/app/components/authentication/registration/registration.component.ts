@@ -25,7 +25,11 @@ export class RegistrationComponent {
   showPassword = false;
   selectedFile?: File;
 
+  isLoading = false;
+
   submitRegistration() {
+    this.isLoading = true;
+
     if (this.ValidatePassword()) {
       const username = this.firstName + ' ' + this.lastName;
       const registrationDto = new RegistrationDto(
@@ -44,9 +48,11 @@ export class RegistrationComponent {
           // also logs status for errors
           console.error('Error status:', err.status);
           console.error('Error body:', err.error);
+          this.isLoading = false;
         },
       });
     } else {
+      this.isLoading = false;
       //error notification + reset password field?
     }
   }

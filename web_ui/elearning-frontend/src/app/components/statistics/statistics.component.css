@@ -46,10 +46,11 @@
   width: 100%;
   text-align: center;
   margin-top: 1rem;
-  color: #dc2626;
+  font-size: 1rem;
+  color: #4a5568;
   font-weight: 500;
   background: #ffe6e6;
-  padding: 0.8rem 1rem;
+  padding: 1rem 1.5rem;
   border-radius: 10px;
   display: inline-block;
   /* text-align: center; */

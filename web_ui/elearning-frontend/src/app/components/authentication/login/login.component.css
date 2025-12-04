@@ -108,3 +108,25 @@
   background-color: #e2e8f0; /* slate-200 */
   transform: scale(1.02);
 }
+
+/* Spinner for login button */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Optional: dim button when disabled */
+.login-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

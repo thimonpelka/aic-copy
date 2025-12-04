@@ -79,8 +79,9 @@
     Back to Login
   </button>
 
-  <button type="submit" (click)="submitRegistration()" class="register-submit-btn">
-    Register
+  <button type="submit" (click)="submitRegistration()" class="register-submit-btn" [disabled]="isLoading">
+    <span *ngIf="!isLoading">Register</span>
+    <span *ngIf="isLoading" class="spinner"></span>
   </button>
 
 </form>
