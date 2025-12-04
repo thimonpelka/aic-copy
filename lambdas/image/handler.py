@@ -54,6 +54,8 @@ def handle_get(event):
             "body": "Missing ?key= query parameter"
         }
 
+
+
     download_url = s3.generate_presigned_url(
         ClientMethod="get_object",
         Params={

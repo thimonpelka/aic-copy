@@ -6,9 +6,11 @@
         </span>
 
         <span *ngIf=isLoggedIn>
-            <!--TODO add picture or placeholder in case user hasn't uploaded a picture-->
+          <button *ngIf="isLoggedIn" (click)="logout()">
+          Logout
+          </button>
             <img *ngIf="profileImage" ngSrc="{{profileImage}}"  width="30"
-                 height="30" alt="profile pricture">
+                 height="30" alt="profile pricture" (error)="profileImage = null">
             {{username}}
         </span>
         <button *ngIf="!isLoggedIn" [routerLink]="['login']">

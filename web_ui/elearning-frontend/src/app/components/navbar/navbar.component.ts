@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {NgIf, NgOptimizedImage} from "@angular/common";
-import {RouterLink} from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import {AuthenticationService} from '../../services/exercise/authentication.service';
 
 
@@ -18,9 +18,10 @@ import {AuthenticationService} from '../../services/exercise/authentication.serv
 export class NavbarComponent {
     isLoggedIn = false;
     username = "";
-    profileImage='';
+    profileImage: string | null ='';
 
-    constructor(private authenticationService: AuthenticationService,) {
+    constructor(private authenticationService: AuthenticationService,
+                private router: Router) {
     }
     ngOnInit() {
         this.checkLogin()
@@ -41,6 +42,13 @@ export class NavbarComponent {
             this.isLoggedIn = false;
             this.profileImage = '';
         }
+    }
+    logout(){
+      console.log("logout");
+      localStorage.removeItem("id_token");
+      localStorage.removeItem("username");
+      this.checkLogin();
+      this.router.navigate(['/login']);
     }
 
 }
