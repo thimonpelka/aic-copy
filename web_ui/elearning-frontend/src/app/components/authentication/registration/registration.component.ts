@@ -19,12 +19,14 @@ export class RegistrationComponent {
   ){
   }
 
+  MAX_SIZE = 1024 * 1024;
   firstName = '';
   lastName = '';
   email = '';
   password = '';
   confirmPassword = '';
   showPassword = false;
+  selectedFile?: File;
 
 
   submitRegistration(){
@@ -33,6 +35,7 @@ export class RegistrationComponent {
       const registrationDto = new RegistrationDto(username, this.password, this.email);
       this.authenticationService.register(registrationDto).subscribe({
         next: (response) => {
+          this.upload(response.username);
           console.log("Username:", response.username);
           console.log("message:", response.message);
           this.router.navigate(['login']);
@@ -53,4 +56,35 @@ export class RegistrationComponent {
     return this.password === this.confirmPassword;
   }
 
+  upload(name: string) {
+    if (this.selectedFile) {
+      this.authenticationService.getImageUploadURL(name).subscribe((url)=>{
+        if(this.selectedFile) {
+          console.log(url)
+          this.authenticationService.uploadImage(url, this.selectedFile).subscribe({
+            next: () => console.log("Upload successful!"),
+            error: err => console.error("Upload failed", err)
+          });
+        }
+      })
+    }
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if(!file){
+      return
+    }
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file');
+      return;
+    }
+
+    if (file.size > this.MAX_SIZE) {
+      alert('File is too large. Maximum size is 1 MB.');
+      return;
+    }
+
+    this.selectedFile = file;
+  }
 }

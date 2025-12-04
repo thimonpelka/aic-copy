@@ -1,18 +1,30 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StatisticsDto } from '../../dto/statisticsDto';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StatisticsService {
 
-  private apiUrl = 'http://localhost:3000/statistics';
+  constructor(
+    @Inject('API_URL') private apiUrl: string,
+    private httpClient: HttpClient,
+  ) { }
 
-  constructor(private http: HttpClient) {}
+  public getStatistics(): Observable<StatisticsDto> {
+    const token = localStorage.getItem("id_token");
 
-  getStatistics(): Observable<StatisticsDto> {
-    return this.http.get<StatisticsDto>(this.apiUrl);
+    const headers = new HttpHeaders({
+      'Authorization': token ? token : "",
+    });
+
+    console.log("Authorization token:", token);
+
+    return this.httpClient.get<StatisticsDto>(
+      `${this.apiUrl}/statistics`,
+      { headers }
+    );
   }
 }

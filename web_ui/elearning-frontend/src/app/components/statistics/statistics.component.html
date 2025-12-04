@@ -8,17 +8,32 @@
 
     <div class="row">
       <span class="label">Total Exercises:</span>
-      <span class="value">{{ s.total }}</span>
+      <span class="value">{{ s.correct + s.incorrect }}</span>
     </div>
 
     <div class="row">
       <span class="label">Solved Correctly:</span>
-      <span class="value">{{ s.solved }}</span>
+      <span class="value">{{ s.correct }}</span>
     </div>
 
     <div class="row">
       <span class="label">Average Correctness:</span>
-      <span class="value">{{ s.avgCorrect }}%</span>
+      <span class="value">{{ (s.ratio * 100) | number:'1.0-0' }}%</span>
+    </div>
+
+    <div class="row">
+      <span class="label">Grade:</span>
+      <span class="value">{{ s.grade }}</span>
+    </div>
+
+    <!-- Optional: List of submitted tasks -->
+    <div class="tasks" *ngIf="s.exercises && s.exercises.length > 0">
+      <h4>Submitted Tasks:</h4>
+      <ul>
+        <li *ngFor="let ex of s.exercises">
+          {{ ex.task }} — Solved: {{ ex.solved ? 'Yes' : 'No' }}
+        </li>
+      </ul>
     </div>
 
   </div>
@@ -28,4 +43,3 @@
   </div>
 
 </div>
-

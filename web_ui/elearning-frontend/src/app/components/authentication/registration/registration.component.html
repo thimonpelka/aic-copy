@@ -24,6 +24,12 @@
       </div>
       <div>
         <label>
+          Profile Picture
+        </label>
+          <input type="file" (change)="onFileSelected($event)" name="profile picture">
+      </div>
+      <div>
+        <label>
           Password
         </label>
         <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password" name="password">

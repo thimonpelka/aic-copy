@@ -4,12 +4,14 @@ import {LoginDto} from '../../../dto/loginDto';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from "@angular/router";
 import {AppComponent} from "../../../app.component";
+import {NgOptimizedImage} from '@angular/common';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
-    FormsModule
+    FormsModule,
+    NgOptimizedImage
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
