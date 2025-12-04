@@ -4,6 +4,7 @@ include .env
 export
 
 run: install build build-frontend build-layers compose bootstrap synth deploy
+run-temp: install build build-frontend compose bootstrap synth deploy
 
 run-inside-container: install build build-frontend build-layers bootstrap synth deploy
 

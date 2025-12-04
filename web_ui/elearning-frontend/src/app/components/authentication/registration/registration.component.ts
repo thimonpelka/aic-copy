@@ -1,23 +1,20 @@
 import { Component } from '@angular/core';
-import {FormsModule, NgForm} from '@angular/forms';
-import {RegistrationDto} from '../../../dto/registrationDto';
-import {AuthenticationService} from '../../../services/exercise/authentication.service';
-import {Router} from '@angular/router';
+import { FormsModule, NgForm } from '@angular/forms';
+import { RegistrationDto } from '../../../dto/registrationDto';
+import { AuthenticationService } from '../../../services/exercise/authentication.service';
+import { Router, RouterLink } from '@angular/router';
 @Component({
   selector: 'app-registration',
   standalone: true,
-  imports: [
-    FormsModule
-  ],
+  imports: [FormsModule, RouterLink],
   templateUrl: './registration.component.html',
-  styleUrl: './registration.component.css'
+  styleUrl: './registration.component.css',
 })
 export class RegistrationComponent {
   constructor(
     private authenticationService: AuthenticationService,
     private router: Router,
-  ){
-  }
+  ) { }
 
   MAX_SIZE = 1024 * 1024;
   firstName = '';
@@ -28,52 +25,56 @@ export class RegistrationComponent {
   showPassword = false;
   selectedFile?: File;
 
-
-  submitRegistration(){
-    if(this.ValidatePassword()){
-      const username = this.firstName + " " + this.lastName;
-      const registrationDto = new RegistrationDto(username, this.password, this.email);
+  submitRegistration() {
+    if (this.ValidatePassword()) {
+      const username = this.firstName + ' ' + this.lastName;
+      const registrationDto = new RegistrationDto(
+        username,
+        this.password,
+        this.email,
+      );
       this.authenticationService.register(registrationDto).subscribe({
         next: (response) => {
           this.upload(response.username);
-          console.log("Username:", response.username);
-          console.log("message:", response.message);
+          console.log('Username:', response.username);
+          console.log('message:', response.message);
           this.router.navigate(['login']);
         },
         error: (err) => {
           // also logs status for errors
-          console.error("Error status:", err.status);
-          console.error("Error body:", err.error);
-        }
+          console.error('Error status:', err.status);
+          console.error('Error body:', err.error);
+        },
       });
-    }
-    else {
+    } else {
       //error notification + reset password field?
     }
   }
 
-  ValidatePassword(): boolean{
+  ValidatePassword(): boolean {
     return this.password === this.confirmPassword;
   }
 
   upload(name: string) {
     if (this.selectedFile) {
-      this.authenticationService.getImageUploadURL(name).subscribe((url)=>{
-        if(this.selectedFile) {
-          console.log(url)
-          this.authenticationService.uploadImage(url, this.selectedFile).subscribe({
-            next: () => console.log("Upload successful!"),
-            error: err => console.error("Upload failed", err)
-          });
+      this.authenticationService.getImageUploadURL(name).subscribe((url) => {
+        if (this.selectedFile) {
+          console.log(url);
+          this.authenticationService
+            .uploadImage(url, this.selectedFile)
+            .subscribe({
+              next: () => console.log('Upload successful!'),
+              error: (err) => console.error('Upload failed', err),
+            });
         }
-      })
+      });
     }
   }
 
   onFileSelected(event: any) {
     const file = event.target.files[0];
-    if(!file){
-      return
+    if (!file) {
+      return;
     }
     if (!file.type.startsWith('image/')) {
       alert('Please select an image file');

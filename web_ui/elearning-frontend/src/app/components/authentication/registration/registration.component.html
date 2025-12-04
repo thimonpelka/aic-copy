@@ -1,58 +1,86 @@
-<html>
-<head>
+<form class="register-form">
 
-</head>
-  <body>
-    <form>
-      <div>
-        <label>
-          First Name
-        </label>
-        <input type="text" minlength="2" maxlength="15" required [(ngModel)]="firstName" name="firstname">
-      </div>
-      <div>
-        <label>
-          Last Name
-        </label>
-        <input type="text" minlength="2" maxlength="15" required [(ngModel)]="lastName" name="lastname">
-      </div>
-      <div>
-        <label>
-          Email
-        </label>
-        <input type="email" required [(ngModel)]="email" name="email">
-      </div>
-      <div>
-        <label>
-          Profile Picture
-        </label>
-          <input type="file" (change)="onFileSelected($event)" name="profile picture">
-      </div>
-      <div>
-        <label>
-          Password
-        </label>
-        <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="password" name="password">
+  <h2 class="register-title">Create Account</h2>
 
-      </div>
-      <div>
-        <label>
-          Confirm Password
-        </label>
-        <input [type]="showPassword ? 'text' : 'password'" required [(ngModel)]="confirmPassword" name="confirmPassword">
-      </div>
-      <div class="btn-div">
-        <button type="button" (click)="showPassword = !showPassword" id="visibility-btn">
-          Toggle Password visibility
-        </button>
-      </div>
-      <div class="btn-div">
-        <button type="submit" (click) = "submitRegistration()" id="registration-btn">
-          Register
-        </button>
-      </div>
-    </form>
-  </body>
-</html>
+  <div class="form-group">
+    <label class="form-label">First Name</label>
+    <input
+      type="text"
+      minlength="2"
+      maxlength="15"
+      required
+      [(ngModel)]="firstName"
+      name="firstname"
+      class="form-input"
+    />
+  </div>
 
+  <div class="form-group">
+    <label class="form-label">Last Name</label>
+    <input
+      type="text"
+      minlength="2"
+      maxlength="15"
+      required
+      [(ngModel)]="lastName"
+      name="lastname"
+      class="form-input"
+    />
+  </div>
 
+  <div class="form-group">
+    <label class="form-label">Email</label>
+    <input
+      type="email"
+      required
+      [(ngModel)]="email"
+      name="email"
+      class="form-input"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Profile Picture</label>
+    <input
+      type="file"
+      (change)="onFileSelected($event)"
+      name="profile-picture"
+      class="file-input"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Password</label>
+    <input
+      [type]="showPassword ? 'text' : 'password'"
+      required
+      [(ngModel)]="password"
+      name="password"
+      class="form-input"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Confirm Password</label>
+    <input
+      [type]="showPassword ? 'text' : 'password'"
+      required
+      [(ngModel)]="confirmPassword"
+      name="confirmPassword"
+      class="form-input"
+    />
+  </div>
+
+  <button type="button" (click)="showPassword = !showPassword" class="toggle-password-btn">
+    👁 Toggle Password
+  </button>
+
+  <button type="button" routerLink="/login" class="toggle-password-btn">
+    Back to Login
+  </button>
+
+  <button type="submit" (click)="submitRegistration()" class="register-submit-btn">
+    Register
+  </button>
+
+</form>

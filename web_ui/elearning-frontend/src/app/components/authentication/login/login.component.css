@@ -1,74 +1,110 @@
-label{
-    font-weight: bolder;
-
+/* Centering and layout */
+.login-form {
+  width: 100%;
+  max-width: 380px;
+  margin: 4rem auto;
+  padding: 2.5rem;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  box-sizing: border-box;
 }
 
-div{
-    display: flex;
-    justify-content: space-between;
-    column-gap: 50px;
+/* Form title */
+.login-title {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  color: #1e293b; /* slate-800 */
 }
 
-form{
-    justify-self: center;
+/* Wrapper for inputs */
+.form-group {
+  margin-bottom: 1.4rem;
 }
 
-body{
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-button{
-    border: none;
-    cursor: pointer;
-    border-radius: 6px;
-    font-size: 16px;
-}
-.btn-div{
-    display: flex;
-    justify-content: center;
-
-}
-#login-btn{
-    width: 50%;
-    justify-self: center;
-    background-color: #3b82f6;
-    color: white;
-    padding: 10px 20px;
-
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    transition: background-color 0.2s ease, transform 0.1s ease;
+/* Labels */
+.form-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155; /* slate-700 */
 }
 
-#login-btn:hover {
-    background-color: #2563eb;
+/* Inputs */
+.form-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 1rem;
+  border: 1px solid #cbd5e1; /* slate-300 */
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border 0.15s ease, box-shadow 0.15s ease;
 }
 
-#login-btn:active {
-    transform: scale(0.97);
+.form-input:focus {
+  border-color: #2563eb; /* blue */
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  outline: none;
 }
 
-#visibility-btn {
-    background: transparent;
-    padding: 6px;
-    color: #6b7280;
-    transition: background-color 0.2s ease, color 0.2s ease;
+/* Toggle password visibility */
+.toggle-password-btn {
+  width: 100%;
+  background: #e2e8f0; /* slate-200 */
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #475569; /* slate-600 */
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
-#visibility-btn:hover {
-    background-color: #e5e7eb;
-    color: #374151;
+.toggle-password-btn:hover {
+  background: #cbd5e1; /* slate-300 */
+  transform: scale(1.01);
 }
 
-#visibility-btn:active {
-    background-color: #d1d5db;
+/* Login button */
+.login-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #2563eb; /* blue */
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 1rem;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
-#registration-btn{
-    color: #2563eb;
-    background: none;
+.login-btn:hover {
+  background-color: #1d4ed8;
+  transform: scale(1.02);
 }
 
+/* Register button */
+.register-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #f1f5f9; /* slate-100 */
+  color: #2563eb; /* blue */
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
 
-
+.register-btn:hover {
+  background-color: #e2e8f0; /* slate-200 */
+  transform: scale(1.02);
+}
