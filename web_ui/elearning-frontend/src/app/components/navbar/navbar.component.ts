@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {NgIf, NgOptimizedImage} from "@angular/common";
-import {Router, RouterLink} from "@angular/router";
+import {RouterLink} from "@angular/router";
 import {AuthenticationService} from '../../services/exercise/authentication.service';
 
 
@@ -40,7 +40,7 @@ export class NavbarComponent {
             this.username = username;
         } else {
             this.isLoggedIn = false;
-            this.profileImage = '';
+            this.profileImage = null;
         }
     }
     logout(){

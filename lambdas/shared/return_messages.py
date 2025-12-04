@@ -25,6 +25,17 @@ def successful_creation_message(new_items):
     }
 
 
+def success_message():
+    return {
+        'statusCode': 200,
+        'headers': {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            # 'Access-Control-Allow-Credentials': True,
+        },
+        'body': json.dumps({'message': 'OK'})
+    }
+
 def error_message():
     return {
         'statusCode': 500,
@@ -33,5 +44,5 @@ def error_message():
             'Access-Control-Allow-Origin': '*',
             # 'Access-Control-Allow-Credentials': True,
         },
-        'body': 'Internal Server Error'
+        'body': json.dumps({'message': 'Internal Server Error'})
     }

@@ -8,7 +8,7 @@ dynamodb = boto3.resource(
 exercises_table = dynamodb.Table(os.environ.get('EXERCISES_TABLE_NAME'))
 
 # Temporarily disabled
-REQUIRE_AUTH = False
+REQUIRE_AUTH = True
 
 # def initialize_clients():
 #     if os.environ.get("ENVIRONMENT") == "local":
@@ -40,7 +40,7 @@ def lambda_handler(event, context):
                         "error": "Not logged in"
                     }
                 }
-            user_sub = event['requestContext']['authorizer']['claims']['sub']
+            user_sub = event['requestContext']['authorizer']['claims']['email']
         else:
             user_sub = "123"
 
@@ -53,6 +53,7 @@ def lambda_handler(event, context):
             if (item['userId'] == user_sub):
                 exercises.append({
                     'userId': item['userId'],
+                    'exerciseId': item.get('exerciseId'),
                     'type': item.get('type'),
                     'task': item.get('task'),
                     'solution_submitted': bool(item.get('solution_submitted')),

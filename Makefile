@@ -3,9 +3,9 @@
 include .env
 export
 
-run: install build build-frontend compose bootstrap synth deploy
+run: install build build-frontend build-layers compose bootstrap synth deploy
 
-run-inside-container: install build build-frontend bootstrap synth deploy
+run-inside-container: install build build-frontend build-layers bootstrap synth deploy
 
 install:
 	npm install
@@ -19,6 +19,12 @@ stop:
 
 build:
 	npm run build
+
+build-layers:
+	rm -rf layers
+	mkdir -p layers/python
+	pip install -r lambdas/requirements.txt -t layers/python
+	cp -rv lambdas/shared layers/python/
 
 synth:
 	npm run synth:local
@@ -35,7 +41,7 @@ clean:
 	rm -rf node_modules dist cdk.out
 
 build-frontend:
-	cd web_ui/elearning-frontend && npm i && npx ng build
+	cd web_ui/elearning-frontend && npm i && npx ng build && cd ../../..
 
 docker-run:
 	docker compose -f docker-compose-local.yml up --build app

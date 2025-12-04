@@ -10,9 +10,9 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
-import {RemovalPolicy} from "aws-cdk-lib";
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as cr from 'aws-cdk-lib/custom-resources';
+
 
 interface ELearningStackProps extends cdk.StackProps {
     isLocal?: boolean;
@@ -30,18 +30,39 @@ export class ELearningStack extends cdk.Stack {
     private additionTopic: sns.Topic;
     private multiplicationTopic: sns.Topic;
     private derivativesTopic: sns.Topic;
+    private additionEvaluationTopic: sns.Topic;
+    private multiplicationEvaluationTopic: sns.Topic;
+    private derivativesEvaluationTopic: sns.Topic;
 
     private additionQueue: sqs.Queue;
     private multiplicationQueue: sqs.Queue;
     private derivativesQueue: sqs.Queue;
+    private additionEvaluationQueue: sqs.Queue;
+    private multiplicationEvaluationQueue: sqs.Queue;
+    private derivativesEvaluationQueue: sqs.Queue;
+
+    private sharedLayer: lambda.LayerVersion;
+
+
 
 
     constructor(scope: Construct, id: string, props?: ELearningStackProps) {
         super(scope, id, props);
 
+        this.sharedLayer = new lambda.LayerVersion(this, "sharedLayer", {
+            code: lambda.Code.fromAsset("layers"),
+            compatibleRuntimes: [ lambda.Runtime.PYTHON_3_11, ],
+            description: "Shared libraries + dependencies",
+        });
+
         this.isLocal = props?.isLocal || false;
         // Generate a simple, valid bucket name
         this.bucketName = props?.bucketName || "elearning-webui-bucket";
+        if (this.isLocal) {
+            console.log("Running against LocalStack");
+        } else {
+            console.log("Running against real AWS");
+        }
 
         this.setupSNS_SQS();
         this.setupDynamoDB();
@@ -57,6 +78,9 @@ export class ELearningStack extends cdk.Stack {
         this.additionTopic = new sns.Topic(this, "additionTopic");
         this.multiplicationTopic = new sns.Topic(this, "multiplicationTopic");
         this.derivativesTopic = new sns.Topic(this, "derivativesTopic")
+        this.additionEvaluationTopic = new sns.Topic(this, "additionEvaluationTopic");
+        this.multiplicationEvaluationTopic = new sns.Topic(this, "multiplicationEvaluationTopic");
+        this.derivativesEvaluationTopic = new sns.Topic(this, "derivativesEvaluationTopic")
 
         this.additionQueue = new sqs.Queue(this, "additionQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
@@ -67,10 +91,22 @@ export class ELearningStack extends cdk.Stack {
         this.derivativesQueue = new sqs.Queue(this, "derivativesQueue", {
             visibilityTimeout: cdk.Duration.seconds(300),
         });
+        this.additionEvaluationQueue = new sqs.Queue(this, "additionEvaluationQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+        this.multiplicationEvaluationQueue = new sqs.Queue(this, "multiplicationEvaluationQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
+        this.derivativesEvaluationQueue = new sqs.Queue(this, "derivativesEvaluationQueue", {
+            visibilityTimeout: cdk.Duration.seconds(300),
+        });
 
         this.additionTopic.addSubscription(new subscriptions.SqsSubscription(this.additionQueue));
         this.multiplicationTopic.addSubscription(new subscriptions.SqsSubscription(this.multiplicationQueue));
         this.derivativesTopic.addSubscription(new subscriptions.SqsSubscription(this.derivativesQueue));
+        this.additionEvaluationTopic.addSubscription(new subscriptions.SqsSubscription(this.additionEvaluationQueue));
+        this.multiplicationEvaluationTopic.addSubscription(new subscriptions.SqsSubscription(this.multiplicationEvaluationQueue));
+        this.derivativesEvaluationTopic.addSubscription(new subscriptions.SqsSubscription(this.derivativesEvaluationQueue));
 
     }
 
@@ -150,17 +186,16 @@ export class ELearningStack extends cdk.Stack {
         });
     }
 
-    private createLambda(
-        name: string,
-        codePath: string,
-        environment?: { [key: string]: string },
-    ): lambda.Function {
+    private createLambda(name: string,
+                         codePath: string,
+                         environment?: { [key: string]: string }, ): lambda.Function {
         return new lambda.Function(this, name, {
-            runtime: lambda.Runtime.PYTHON_3_11,
-            handler: "handler.lambda_handler",
-            code: lambda.Code.fromAsset(codePath),
-            timeout: cdk.Duration.seconds(30),
-            environment: environment || {},
+                                         runtime: lambda.Runtime.PYTHON_3_11,
+                                         handler: "handler.lambda_handler",
+                                         code: lambda.Code.fromAsset(codePath),
+                                         layers: [ this.sharedLayer ],
+                                         timeout: cdk.Duration.seconds(30),
+                                         environment: environment || {},
         });
     }
 
@@ -183,7 +218,7 @@ export class ELearningStack extends cdk.Stack {
                 requireSymbols: false,
             },
             customAttributes: {
-                display_username: new cognito.StringAttribute({ mutable: true })
+                display_username: new cognito.StringAttribute({mutable: true})
             }
         });
 
@@ -221,17 +256,7 @@ export class ELearningStack extends cdk.Stack {
             cognito.UserPoolOperation.POST_CONFIRMATION,
             saveUserLambda,
         );
-        const getStatisticsLambda = this.createLambda(
-            "GetStatisticsLambda",
-            "lambdas/statistics",
-            {
-                ANSWERS_TABLE_NAME: this.exercisesTable.tableName,
-            },
-        );
-
-        // Grant read permissions on the table
-        this.exercisesTable.grantReadData(getStatisticsLambda);
-        // Create Lambdas with environment variables
+        
         const listExercisesLambda = this.createLambda(
             "ListExercisesLambda",
             "lambdas/list_exercises",
@@ -239,6 +264,17 @@ export class ELearningStack extends cdk.Stack {
                 EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
             },
         );
+
+        const evaluationCoordinatorLambda = this.createLambda(
+            "evaluationCoordinatorLambda",
+            "lambdas/evaluation_coordinator",
+            {
+                ADDITION_TOPIC: this.additionEvaluationTopic.topicArn,
+                MULTIPLICATION_TOPIC: this.multiplicationEvaluationTopic.topicArn,
+                DERIVATIVES_TOPICE: this.derivativesEvaluationTopic.topicArn,
+            }
+        )
+
 
         const generateAdditionLambda = this.createLambda(
             "GenerateAdditionLambda",
@@ -266,6 +302,33 @@ export class ELearningStack extends cdk.Stack {
                 USERS_TABLE_NAME: this.usersTable.tableName,
             },
         );
+
+        const evaluateAdditionLambda = this.createLambda(
+            "EvaluateAdditionLambda",
+            "lambdas/evaluate_addition",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            }
+        )
+
+        const evaluateMultiplicationLambda = this.createLambda(
+            "EvaluateMultiplicationLambda",
+            "lambdas/evaluate_multiplication",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            }
+        )
+
+        const evaluateDerivativeLambda = this.createLambda(
+            "EvaluateDerivativeLambda",
+            "lambdas/evaluate_derivative",
+            {
+                EXERCISES_TABLE_NAME: this.exercisesTable.tableName,
+                USERS_TABLE_NAME: this.usersTable.tableName,
+            }
+        )
 
         const userSignupLambda = this.createLambda(
             "UserSignupLambda",
@@ -313,20 +376,6 @@ export class ELearningStack extends cdk.Stack {
 
 
 
-        const imageBucket = new s3.Bucket(this, "ImageBucket", {
-            bucketName: "image-bucket",
-            removalPolicy: cdk.RemovalPolicy.DESTROY,
-            autoDeleteObjects: true,
-        });
-
-        const imageLambda = this.createLambda(
-            "ImageLambda",
-            "lambdas/image",
-            {
-                IMAGE_BUCKET: imageBucket.bucketName,
-            }
-        )
-
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
 
@@ -362,14 +411,10 @@ export class ELearningStack extends cdk.Stack {
 
         // Add resources
         const exercises = api.root.addResource("exercises");
-        const statisticsResource = api.root.addResource("statistics");
-        const generateAddition = api.root.addResource("generate_addition");
-        const generateMultiplication = api.root.addResource("generate_multiplication");
-        const generateDerivative = api.root.addResource("generate_derivative");
+        const submitExercise = api.root.addResource("submitExercise");
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
-        const image = api.root.addResource("image");
 
         // Commented out Cognito authorizer as in original Python code
         const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
@@ -389,43 +434,15 @@ export class ELearningStack extends cdk.Stack {
                 authorizationType: apigateway.AuthorizationType.COGNITO,
             }
         );
-        statisticsResource.addMethod("GET", new apigateway.LambdaIntegration(getStatisticsLambda), {
-            authorizer: authorizer,
-            authorizationType: apigateway.AuthorizationType.COGNITO,
-        });
 
-        generateAddition.addMethod(
+        submitExercise.addMethod(
             "POST",
-            new apigateway.LambdaIntegration(generateAdditionLambda),
+            new apigateway.LambdaIntegration(evaluationCoordinatorLambda),
             {
                 authorizer: authorizer,
                 authorizationType: apigateway.AuthorizationType.COGNITO,
             }
         );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
-
-        generateMultiplication.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateMultiplicationLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
-        );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
-
-        generateDerivative.addMethod(
-            "POST",
-            new apigateway.LambdaIntegration(generateDerivativeLambda),
-            {
-                authorizer: authorizer,
-                authorizationType: apigateway.AuthorizationType.COGNITO,
-            }
-        );
-        // authorizer: authorizer,
-        // authorizationType: apigateway.AuthorizationType.COGNITO,
 
         signup.addMethod(
             "POST",
@@ -433,9 +450,6 @@ export class ELearningStack extends cdk.Stack {
         );
 
         login.addMethod("POST", new apigateway.LambdaIntegration(userLoginLambda));
-
-        image.addMethod("POST", new apigateway.LambdaIntegration(imageLambda));
-        image.addMethod("GET", new apigateway.LambdaIntegration(imageLambda))
 
         // Map API to custom domain
         domainName.addBasePathMapping(api);
@@ -452,6 +466,15 @@ export class ELearningStack extends cdk.Stack {
 
         this.derivativesQueue.grantConsumeMessages(generateDerivativeLambda)
         generateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesQueue))
+
+        this.additionEvaluationQueue.grantConsumeMessages(evaluateAdditionLambda)
+        evaluateAdditionLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.additionEvaluationQueue))
+
+        this.multiplicationEvaluationQueue.grantConsumeMessages(evaluateMultiplicationLambda)
+        evaluateMultiplicationLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.multiplicationEvaluationQueue))
+
+        this.derivativesEvaluationQueue.grantConsumeMessages(evaluateDerivativeLambda)
+        evaluateDerivativeLambda.addEventSource(new cdk.aws_lambda_event_sources.SqsEventSource(this.derivativesEvaluationQueue))
 
         const seedTestUserLambda = new lambda.Function(this, "TestUserGenerationLambda", {
             runtime: lambda.Runtime.PYTHON_3_11,

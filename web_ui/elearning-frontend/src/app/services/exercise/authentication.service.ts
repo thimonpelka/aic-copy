@@ -42,12 +42,12 @@ export class AuthenticationService {
     });
   }
 
-  public getImageDownloadURL(name: string): Observable<string | null> {
+  public getImageDownloadURL(name: string): Observable<string> {
     const key = name + "/profile.png";
-    return this.httpClient.get<{ url: string | null }>(`${this.apiUrl}/image`, {
-      params: { key }
+    return this.httpClient.get<{ url: string }>(`${this.apiUrl}/image`, {
+      params: {key}
     }).pipe(
-      map(res => res?.url || null)
-    );
+      map(res => res.url)
+    )
   }
 }
