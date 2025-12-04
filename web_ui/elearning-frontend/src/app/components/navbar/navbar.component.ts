@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {NgIf, NgOptimizedImage} from "@angular/common";
-import {RouterLink} from "@angular/router";
+import {RouterLink, Router} from "@angular/router";
 import {AuthenticationService} from '../../services/exercise/authentication.service';
 
 
@@ -10,7 +10,7 @@ import {AuthenticationService} from '../../services/exercise/authentication.serv
     imports: [
         NgIf,
         RouterLink,
-        NgOptimizedImage
+        NgOptimizedImage,
     ],
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.css'
