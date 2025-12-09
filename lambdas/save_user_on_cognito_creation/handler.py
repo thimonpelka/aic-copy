@@ -14,6 +14,7 @@ TOPICS = {
 }
 sns = boto3.client('sns')
 
+
 def lambda_handler(event, context):
     """
     Triggered by Cognito PostConfirmation to create a user in DynamoDB.
@@ -27,9 +28,9 @@ def lambda_handler(event, context):
         'id': user_sub,
         'email': email
     })
-    publish_task_request(user_sub,5,"addition")
-    publish_task_request(user_sub,5,"multiplication")
-    publish_task_request(user_sub,5,"derivative")
+    publish_task_request(user_sub, 5, "addition")
+    publish_task_request(user_sub, 5, "multiplication")
+    publish_task_request(user_sub, 5, "derivative")
 
     print("Succesfully handled event.")
     return event

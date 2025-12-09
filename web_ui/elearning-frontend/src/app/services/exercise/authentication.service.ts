@@ -66,7 +66,6 @@ export class AuthenticationService {
   public isLoggedIn(): boolean {
     const username = localStorage.getItem('username');
     const token = localStorage.getItem('id_token');
-    console.log('checklogin: username - ' + username + ', token - ' + token);
 
     return username != null && token != null;
   }

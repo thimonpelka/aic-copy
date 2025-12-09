@@ -15,13 +15,19 @@ RUN pip3 install awscli localstack-client
 WORKDIR /app
 
 # Copy dependency files first for caching
-COPY package*.json tsconfig.json ./
+COPY package*.json tsconfig.json cdk.json cdk.context.json docker-compose*.yml requirements.txt Makefile .env ./
 
 # Install dependencies
 RUN npm install
 
 # Copy rest of the project
-COPY . .
+COPY lib ./lib
+COPY bin ./bin
+COPY web_ui/elearning-frontend/ ./web_ui/elearning-frontend/
+
+# Optional: copy lambda code if CDK needs it
+COPY lambdas ./lambdas
+COPY layers ./layers
 
 # Expose LocalStack default port
 EXPOSE 4566
