@@ -256,7 +256,18 @@ export class ELearningStack extends cdk.Stack {
             cognito.UserPoolOperation.POST_CONFIRMATION,
             saveUserLambda,
         );
-        
+
+        const getStatisticsLambda = this.createLambda(
+            "GetStatisticsLambda",
+            "lambdas/statistics",
+            {
+                ANSWERS_TABLE_NAME: this.exercisesTable.tableName,
+            },
+        );
+
+        // Grant read permissions on the table
+        this.exercisesTable.grantReadData(getStatisticsLambda);
+        // Create Lambdas with environment variables
         const listExercisesLambda = this.createLambda(
             "ListExercisesLambda",
             "lambdas/list_exercises",
@@ -372,9 +383,19 @@ export class ELearningStack extends cdk.Stack {
             })
         );
 
+        const imageBucket = new s3.Bucket(this, "ImageBucket", {
+            bucketName: "image-bucket",
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+            autoDeleteObjects: true,
+        });
 
-
-
+        const imageLambda = this.createLambda(
+            "ImageLambda",
+            "lambdas/image",
+            {
+                IMAGE_BUCKET: imageBucket.bucketName,
+            }
+        )
 
         // Grant DynamoDB permissions
         this.exercisesTable.grantReadData(listExercisesLambda);
@@ -415,6 +436,8 @@ export class ELearningStack extends cdk.Stack {
         const auth = api.root.addResource("auth");
         const signup = auth.addResource("signup");
         const login = auth.addResource("login");
+        const statisticsResource = api.root.addResource("statistics");
+        const image = api.root.addResource("image");
 
         // Commented out Cognito authorizer as in original Python code
         const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
@@ -424,6 +447,11 @@ export class ELearningStack extends cdk.Stack {
                 cognitoUserPools: [this.userPool],
             }
         );
+
+        statisticsResource.addMethod("GET", new apigateway.LambdaIntegration(getStatisticsLambda), {
+            authorizer: authorizer,
+            authorizationType: apigateway.AuthorizationType.COGNITO,
+        });
 
         // Add methods
         exercises.addMethod(
@@ -451,6 +479,8 @@ export class ELearningStack extends cdk.Stack {
 
         login.addMethod("POST", new apigateway.LambdaIntegration(userLoginLambda));
 
+        image.addMethod("POST", new apigateway.LambdaIntegration(imageLambda));
+        image.addMethod("GET", new apigateway.LambdaIntegration(imageLambda));
         // Map API to custom domain
         domainName.addBasePathMapping(api);
         new cdk.CfnOutput(this, "API", {

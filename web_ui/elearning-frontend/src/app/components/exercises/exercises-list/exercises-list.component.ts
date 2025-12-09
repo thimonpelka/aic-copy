@@ -30,7 +30,7 @@ export class ExercisesListComponent {
         this.loaded = true;
       },
       error: (err) => {
-        this.errorMessage = "Could not load Exercises."
+        this.errorMessage = "Could not load Exercises. Are you logged in?"
         console.error('Error loading exercises', err);
       }
     })

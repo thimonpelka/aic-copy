@@ -38,3 +38,7 @@
 .nav-btn:active {
   transform: scale(0.98);
 }
+
+.text {
+  color: grey;
+}

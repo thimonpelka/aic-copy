@@ -4,6 +4,7 @@ include .env
 export
 
 run: install build build-frontend build-layers compose bootstrap synth deploy
+run-win: install build build-frontend build-layers-win compose bootstrap synth deploy
 
 run-inside-container: install build build-frontend build-layers bootstrap synth deploy
 
@@ -25,6 +26,12 @@ build-layers:
 	mkdir -p layers/python
 	pip install -r lambdas/requirements.txt -t layers/python
 	cp -rv lambdas/shared layers/python/
+
+build-layers-win:
+	powershell -NoProfile -Command "if (Test-Path layers) { Remove-Item -Recurse -Force layers }"
+	powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path layers/python"
+	pip install -r lambdas/requirements.txt -t layers/python
+	powershell -NoProfile -Command "Copy-Item -Recurse lambdas/shared layers/python/"
 
 synth:
 	npm run synth:local

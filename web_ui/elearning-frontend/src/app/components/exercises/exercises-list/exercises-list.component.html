@@ -1,14 +1,44 @@
-<h2>List of Exercises:</h2>
+<h1 class="ex-title">List of Exercises:</h1>
 
-<div *ngIf="loaded && exercises.length == 0">
-All Exercises completed.
+<div
+  *ngIf="loaded && exercises.length == 0 && errorMessage == ''"
+  class="ex-empty"
+>
+  All Exercises completed.
 </div>
 
-<div *ngFor="let exercise of exercises">
-  <div>Exercise Type: {{ exercise.type }}</div>
-  <div>Task: {{ exercise.task }}</div>
-  <div>Already Submitted: {{ exercise.solution_submitted }}</div>
-  <div>Solved correctly: {{ exercise.solved }}</div>
+<div *ngFor="let exercise of exercises" class="ex-card">
+  <div class="ex-row">
+    <span class="ex-label">Exercise Type:</span>
+    <span class="ex-value">{{ exercise.type }}</span>
+  </div>
+
+  <div class="ex-row">
+    <span class="ex-label">Task:</span>
+    <span class="ex-value">{{ exercise.task }}</span>
+  </div>
+
+  <div class="ex-row">
+    <span class="ex-label">Already Submitted:</span>
+    <span
+      class="ex-value"
+      [class.ex-yes]="exercise.solution_submitted"
+      [class.ex-no]="!exercise.solution_submitted"
+    >
+      {{ exercise.solution_submitted }}
+    </span>
+  </div>
+
+  <div class="ex-row">
+    <span class="ex-label">Solved correctly:</span>
+    <span
+      class="ex-value"
+      [class.ex-yes]="exercise.solved"
+      [class.ex-no]="!exercise.solved"
+    >
+      {{ exercise.solved }}
+    </span>
+  </div>
 </div>
 
-<div>{{ errorMessage }}</div>
+<div *ngIf="errorMessage != ''" class="ex-error">{{ errorMessage }}</div>

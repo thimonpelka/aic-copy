@@ -1,35 +1,48 @@
-import {Component} from '@angular/core';
-import {NgIf} from "@angular/common";
-import {RouterLink} from "@angular/router";
+import { Component } from '@angular/core';
+import { NgIf, NgOptimizedImage } from '@angular/common';
+import { RouterLink, Router } from '@angular/router';
+import { AuthenticationService } from '../../services/exercise/authentication.service';
 
 @Component({
-    selector: 'app-navbar',
-    standalone: true,
-    imports: [
-        NgIf,
-        RouterLink
-    ],
-    templateUrl: './navbar.component.html',
-    styleUrl: './navbar.component.css'
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [NgIf, RouterLink, NgOptimizedImage],
+  templateUrl: './navbar.component.html',
+  styleUrl: './navbar.component.css',
 })
 export class NavbarComponent {
-    isLoggedIn = false;
-    username = "";
+  isLoggedIn = false;
+  username = '';
+  profileImage: string | null = '';
 
-    ngOnInit() {
-        this.checkLogin()
+  constructor(
+    private authenticationService: AuthenticationService,
+    private router: Router,
+  ) { }
+
+  ngOnInit() {
+    this.checkLogin();
+  }
+
+  checkLogin(): void {
+    this.isLoggedIn = this.authenticationService.isLoggedIn();
+    this.username = this.authenticationService.getUsername();
+
+    if (this.isLoggedIn) {
+      this.authenticationService
+        .getImageDownloadURL(this.username)
+        .subscribe((url) => {
+          console.log(url);
+          this.profileImage = url;
+        });
+    } else {
+      this.profileImage = null;
     }
+  }
 
-    checkLogin(): void {
-        const username = localStorage.getItem('username');
-        const token = localStorage.getItem('id_token');
-        console.log("checklogin: username - " + username + ", token - " + token);
-        if (token && username) {
-            this.isLoggedIn = true;
-            this.username = username;
-        } else {
-            this.isLoggedIn = false;
-        }
-    }
-
+  logout() {
+    this.authenticationService.logout();
+    this.checkLogin();
+    this.router.navigate(['/login']);
+  }
 }
