@@ -3,10 +3,11 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { RegistrationDto } from '../../../dto/registrationDto';
 import { AuthenticationService } from '../../../services/exercise/authentication.service';
 import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-registration',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, CommonModule],
   templateUrl: './registration.component.html',
   styleUrl: './registration.component.css',
 })

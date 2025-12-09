@@ -32,7 +32,7 @@ export class ExercisesSolutionComponent {
       next: (exerciseResponse) => {
         this.exercises = exerciseResponse.exercises;
 
-        const unsolved = this.exercises.filter(e => !e.solved);
+        const unsolved = this.exercises.filter(e => !e.solution_submitted);
 
         this.unsolvedAddition = unsolved.filter(e => e.type === "addition");
         this.unsolvedMultiplication = unsolved.filter(e => e.type === "multiplication");

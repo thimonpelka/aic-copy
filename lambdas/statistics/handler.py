@@ -34,7 +34,7 @@ def lambda_handler(event, context):
         # Determine user
         # ----------------------------
         if REQUIRE_AUTH:
-            user_sub = event["requestContext"]["authorizer"]["claims"]["sub"]
+            user_sub = event["requestContext"]["authorizer"]["claims"]["email"]
         else:
             user_sub = "123"
 
@@ -51,7 +51,8 @@ def lambda_handler(event, context):
         # ----------------------------
         # Aggregate per exercise type
         # ----------------------------
-        stats = {}  # e.g., stats["multiplication"] = {"correct": X, "incorrect": Y, "tasks": [...]}
+        # e.g., stats["multiplication"] = {"correct": X, "incorrect": Y, "tasks": [...]}
+        stats = {}
 
         for item in items:
             exercise_type = item.get("type", "unknown")
@@ -60,23 +61,23 @@ def lambda_handler(event, context):
             task_content = item.get("task", {})
 
             if exercise_type not in stats:
-                stats[exercise_type] = {"correct": 0, "incorrect": 0, "tasks": []}
+                stats[exercise_type] = {
+                    "correct": 0, "incorrect": 0, "tasks": []}
 
-    # Count for grading
+            # Count for grading
             if solved:
                 stats[exercise_type]["correct"] += 1
             else:
                 stats[exercise_type]["incorrect"] += 1
 
-    # Append to tasks only if solution was submitted
+            # Append to tasks only if solution was submitted
             if solution_submitted:
                 stats[exercise_type]["tasks"].append({
                     "exerciseId": item.get("exerciseId"),
                     "task": task_content,
                     "solved": solved,
                     "solution_submitted": solution_submitted
-            })
-
+                })
 
         # ----------------------------
         # Build results array
