@@ -374,6 +374,8 @@ export class ELearningStack extends cdk.Stack {
             },
         );
         this.exercisesTable.grantReadData(dbStreamLambda);
+        this.exercisesTable.grantStreamRead(dbStreamLambda);
+
         dbStreamLambda.addEventSource(
             new cdk.aws_lambda_event_sources.DynamoEventSource(this.exercisesTable, {
                 startingPosition: lambda.StartingPosition.LATEST,

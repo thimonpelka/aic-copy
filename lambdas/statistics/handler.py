@@ -10,7 +10,7 @@ dynamodb = boto3.resource(
 
 answers_table = dynamodb.Table(os.environ["ANSWERS_TABLE_NAME"])
 
-REQUIRE_AUTH = False
+REQUIRE_AUTH = True
 
 
 def compute_grade(ratio: float) -> int:
@@ -28,16 +28,28 @@ def compute_grade(ratio: float) -> int:
 
 def lambda_handler(event, context):
     print("Fetching statistics…")
+    print(event)
 
     try:
         # ----------------------------
         # Determine user
         # ----------------------------
         if REQUIRE_AUTH:
+            if 'authorizer' not in event['requestContext']:
+                return {
+                    "statusCode": 400,
+                    'headers': {
+                        'Content-Type': 'application/json',
+                        'Access-Control-Allow-Origin': '*',
+                    },
+                    'body': {"error": "Not logged in"}
+                }
             user_sub = event["requestContext"]["authorizer"]["claims"]["email"]
+
         else:
             user_sub = "123"
 
+        print("the user sub:"+ user_sub)
         # ----------------------------
         # Fetch all answers/tasks for this user
         # ----------------------------
@@ -97,7 +109,7 @@ def lambda_handler(event, context):
                 "incorrect": incorrect,
                 "ratio": ratio,
                 "grade": grade,
-                "tasks": values["tasks"]
+                "exercises": values["tasks"]
             })
 
         print("Final statistics prepared.")

@@ -38,7 +38,7 @@ def query_number_of_unfinished_per_given_type_tasks( type_, user_id):
     try:
         response = exercises_table.query(
             KeyConditionExpression=Key("userId").eq(user_id),
-            FilterExpression=Attr("type").eq(type_) & Attr("solved").eq(False)
+            FilterExpression=Attr("type").eq(type_) & Attr("solution_submitted").eq(False)
 
         )
         items_count = len(response.get("Items", []))
