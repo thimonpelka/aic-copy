@@ -49,7 +49,6 @@ export class LoginComponent {
 
     this.authenticationService.login(loginDto).subscribe({
       next: (response) => {
-        console.log(response);
         this.authenticationService.storeCredentials(
           response.username,
           response.id_token,
