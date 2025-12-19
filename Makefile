@@ -12,11 +12,11 @@ install:
 	npm install
 
 compose:
-	docker compose down
-	docker compose up -d
+	docker compose -f docker-compose-localstack.yml down
+	docker compose -f docker-compose-localstack.yml up -d
 
 stop:
-	docker compose down
+	docker compose -f docker-compose-localstack.yml down
 
 build:
 	npm run build
@@ -51,7 +51,7 @@ build-frontend:
 	cd web_ui/elearning-frontend && npm i && npx ng build && cd ../../..
 
 docker-run:
-	docker compose -f docker-compose-local.yml up --build app
+	docker compose up --build app
 
 serve-web:
 	cd web_ui/elearning-frontend && npx ng serve
