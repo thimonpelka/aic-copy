@@ -24,8 +24,6 @@ def compute_grade(ratio: float) -> int:
         return 4
     else:
         return 5
-
-
 def lambda_handler(event, context):
     print("Fetching statistics…")
     print(event)
@@ -35,21 +33,22 @@ def lambda_handler(event, context):
         # Determine user
         # ----------------------------
         if REQUIRE_AUTH:
-            if 'authorizer' not in event['requestContext']:
+            if 'authorizer' not in event.get('requestContext', {}):
                 return {
                     "statusCode": 400,
-                    'headers': {
-                        'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': '*',
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Access-Control-Allow-Origin": "*",
                     },
-                    'body': {"error": "Not logged in"}
+                    "body": json.dumps({"error": "Not logged in"})
                 }
-            user_sub = event["requestContext"]["authorizer"]["claims"]["email"]
 
+            user_sub = event["requestContext"]["authorizer"]["claims"]["email"]
         else:
             user_sub = "123"
 
-        print("the user sub:"+ user_sub)
+        print("the user sub: " + user_sub)
+
         # ----------------------------
         # Fetch all answers/tasks for this user
         # ----------------------------
@@ -63,33 +62,36 @@ def lambda_handler(event, context):
         # ----------------------------
         # Aggregate per exercise type
         # ----------------------------
-        # e.g., stats["multiplication"] = {"correct": X, "incorrect": Y, "tasks": [...]}
         stats = {}
 
         for item in items:
+            if not item.get("solution_submitted", False):
+                continue
+
             exercise_type = item.get("type", "unknown")
             solved = bool(item.get("solved"))
-            solution_submitted = bool(item.get("solution_submitted", False))
             task_content = item.get("task", {})
 
             if exercise_type not in stats:
                 stats[exercise_type] = {
-                    "correct": 0, "incorrect": 0, "tasks": []}
+                    "correct": 0,
+                    "incorrect": 0,
+                    "tasks": []
+                }
 
-            # Count for grading
+            # Count for grading (only submitted solutions reach here)
             if solved:
                 stats[exercise_type]["correct"] += 1
             else:
                 stats[exercise_type]["incorrect"] += 1
 
-            # Append to tasks only if solution was submitted
-            if solution_submitted:
-                stats[exercise_type]["tasks"].append({
-                    "exerciseId": item.get("exerciseId"),
-                    "task": task_content,
-                    "solved": solved,
-                    "solution_submitted": solution_submitted
-                })
+            # Append task
+            stats[exercise_type]["tasks"].append({
+                "exerciseId": item.get("exerciseId"),
+                "task": task_content,
+                "solved": solved,
+                "solution_submitted": True
+            })
 
         # ----------------------------
         # Build results array
@@ -113,6 +115,7 @@ def lambda_handler(event, context):
             })
 
         print("Final statistics prepared.")
+
         return {
             "statusCode": 200,
             "headers": {
