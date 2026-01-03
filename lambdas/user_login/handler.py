@@ -30,7 +30,7 @@ def lambda_handler(event, context):
             AuthFlow="ADMIN_USER_PASSWORD_AUTH",
             AuthParameters={
                 "USERNAME": email,
-                "PASSWORD": password
+                "PASSWORD": password,
             }
         )
 
@@ -55,6 +55,7 @@ def lambda_handler(event, context):
                 "id_token": response["AuthenticationResult"]["IdToken"],
                 "access_token": response["AuthenticationResult"]["AccessToken"],
                 "refresh_token": response["AuthenticationResult"]["RefreshToken"],
+                "expires_in": response["AuthenticationResult"]["ExpiresIn"],
                 "username": display_username
             })
         }

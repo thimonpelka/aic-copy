@@ -64,10 +64,21 @@ export class AuthenticationService {
   }
 
   public isLoggedIn(): boolean {
-    const username = localStorage.getItem('username');
     const token = localStorage.getItem('id_token');
+    const exp = localStorage.getItem('token_exp');
 
-    return username != null && token != null;
+    if (!token || !exp) {
+      return false;
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+
+    if (now >= Number(exp)) {
+      this.logout();
+      return false;
+    }
+
+    return true;
   }
 
   public getUsername(): string {
@@ -78,7 +89,10 @@ export class AuthenticationService {
     return localStorage.getItem('id_token') || '';
   }
 
-  public storeCredentials(username: string, token: string) {
+  public storeCredentials(username: string, token: string, expires_in: number) {
+    const expiresAt = Date.now() + expires_in * 1000;
+    localStorage.setItem('token_exp', expiresAt.toString());
+
     localStorage.setItem('username', username);
     localStorage.setItem('id_token', token);
   }

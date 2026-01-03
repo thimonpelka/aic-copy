@@ -52,6 +52,7 @@ export class LoginComponent {
         this.authenticationService.storeCredentials(
           response.username,
           response.id_token,
+          response.expires_in
         );
 
         this.app.refreshNavbar();
