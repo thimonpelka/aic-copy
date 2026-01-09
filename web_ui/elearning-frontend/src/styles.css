@@ -1,0 +1,12 @@
+/* You can add global styles to this file, and also import other style files */
+html, body {
+  font-family: var(--font-main);
+  margin: 0;
+  padding: 0;
+  background: #f7f9fc;
+  color: #1e293b;
+}
+
+:root {
+  --font-main: 'Inter', sans-serif;
+}

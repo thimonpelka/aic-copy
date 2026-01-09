@@ -1,0 +1,34 @@
+<form class="login-form">
+
+  <h2 class="login-title">Login</h2>
+
+  <div class="form-group">
+    <label class="form-label">E-Mail</label>
+    <input type="email" [(ngModel)]="email" required name="email" class="form-input" />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Password</label>
+    <input
+      [type]="showPassword ? 'text' : 'password'"
+      [(ngModel)]="password"
+      required
+      name="password"
+      class="form-input"
+    />
+  </div>
+
+  <button type="button" (click)="showPassword = !showPassword" class="toggle-password-btn">
+    👁 Toggle Password
+  </button>
+
+  <button type="submit" (click)="login()" class="login-btn" [disabled]="isLoading">
+    <span *ngIf="!isLoading">Login</span>
+    <span *ngIf="isLoading" class="spinner"></span>
+  </button>
+
+  <button (click)="goToRegistration()" class="register-btn">
+    Create Account
+  </button>
+
+</form>

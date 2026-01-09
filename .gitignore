@@ -1,0 +1,63 @@
+*.swp
+./dist/*
+package-lock.json
+.pytest_cache
+*.egg-info
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+**__pycache__/**
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# CDK Context & Staging files
+.cdk.staging/
+cdk.out/*
+
+volume/*
+node_modules/*
+
+# Python cache and temp files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+*.tmp
+*.log
+
+# Null-ls and editor temp files
+.null-ls_*_*.py
+*.null-ls_*.py
+*.null-ls*
+.null-ls_*
+
+# VSCode, Neovim, etc. (optional)
+.vscode/
+.nvim/
+.idea/
+*.swp
+*.swo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+.env
+dist
+coverage
+
+.null*.py
+layers/python

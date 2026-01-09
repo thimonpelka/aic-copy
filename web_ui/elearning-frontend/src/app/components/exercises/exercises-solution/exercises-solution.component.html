@@ -1,0 +1,56 @@
+<h1 class="title">Solve Exercises:</h1>
+
+<div class="exercises-container">
+
+  <!-- Addition -->
+  <div class="exercise-card">
+    <h3>Addition</h3>
+    <ng-container *ngIf="unsolvedAddition.length > 0; else noAddition">
+      <p>{{ unsolvedAddition[0].task }}</p>
+      <input
+        type="text"
+        [(ngModel)]="answerAddition"
+        placeholder="Enter your answer"
+      />
+      <button (click)="submitSolution('addition')">Submit</button>
+    </ng-container>
+    <ng-template #noAddition>
+      <p class="no-exercise-message">No unsolved addition exercises available.</p>
+    </ng-template>
+  </div>
+
+  <!-- Multiplication -->
+  <div class="exercise-card">
+    <h3>Multiplication</h3>
+    <ng-container *ngIf="unsolvedMultiplication.length > 0; else noMultiplication">
+      <p>{{ unsolvedMultiplication[0].task }}</p>
+      <input
+        type="text"
+        [(ngModel)]="answerMultiplication"
+        placeholder="Enter your answer"
+      />
+      <button (click)="submitSolution('multiplication')">Submit</button>
+    </ng-container>
+    <ng-template #noMultiplication>
+      <p class="no-exercise-message">No unsolved multiplication exercises available.</p>
+    </ng-template>
+  </div>
+
+  <!-- Derivative -->
+  <div class="exercise-card">
+    <h3>Derivative</h3>
+    <ng-container *ngIf="unsolvedDerivative.length > 0; else noDerivative">
+      <p>{{ unsolvedDerivative[0].task }}</p>
+      <input
+        type="text"
+        [(ngModel)]="answerDerivative"
+        placeholder="Enter your answer"
+      />
+      <button (click)="submitSolution('derivative')">Submit</button>
+    </ng-container>
+    <ng-template #noDerivative>
+      <p class="no-exercise-message">No unsolved derivative exercises available.</p>
+    </ng-template>
+  </div>
+
+</div>

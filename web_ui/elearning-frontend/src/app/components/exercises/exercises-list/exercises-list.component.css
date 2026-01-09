@@ -1,0 +1,79 @@
+/* Title */
+.ex-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+/* Empty message */
+.ex-empty {
+  padding: 1rem 1.5rem;
+  background: #f0f4f8;
+  border-radius: 12px;
+  font-size: 1rem;
+  color: #4a5568;
+}
+
+/* Card wrapper for each exercise */
+.ex-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e8e8e8;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ex-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+/* Rows inside each card */
+.ex-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem 0;
+  font-size: 1rem;
+}
+
+/* Label and value styling */
+.ex-label {
+  font-weight: 500;
+  color: #475569;
+}
+
+.ex-value {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* Status colors */
+.ex-yes {
+  color: #16a34a;
+  /* green */
+}
+
+.ex-no {
+  color: #dc2626;
+  /* red */
+}
+
+/* Error message styling */
+.ex-error {
+  width: 100%;
+  text-align: center;
+  margin-top: 1rem;
+  color: #dc2626;
+  font-weight: 500;
+  background: #ffe6e6;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  display: inline-block;
+}

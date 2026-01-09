@@ -1,0 +1,32 @@
+<div class="nav">
+  <span class="nav-title" [routerLink]="['/']">Elearning Platform</span>
+
+  <!-- Navigation buttons -->
+  <div *ngIf="isLoggedIn" class="nav-links">
+    <a routerLink="/exercises" class="nav-link">Exercises</a>
+    <a routerLink="/statistics" class="nav-link">Statistics</a>
+    <a routerLink="/exercises/solution" class="nav-link">Solve Exercises</a>
+  </div>
+
+  <span *ngIf="isLoggedIn" class="nav-user">
+    <!--TODO add picture or placeholder in case user hasn't uploaded a picture-->
+    <div class="nav-avatar">
+      <img
+        *ngIf="profileImage"
+        ngSrc="{{ profileImage }}"
+        width="30"
+        height="30"
+        alt="profile pricture"
+        (error)="profileImage = null"
+      />
+    </div>
+    <span class="nav-username">{{ username }}</span>
+    <button (click)="logout()" class="nav-login-btn" id="nav-logout-btn">
+      Logout
+    </button>
+  </span>
+
+  <button *ngIf="!isLoggedIn" class="nav-login-btn" [routerLink]="['/login']">
+    Login
+  </button>
+</div>
